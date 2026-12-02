@@ -325,6 +325,71 @@ test('housekeeping: empty rooms expire; an absent host hands over; chess flags f
   }
 });
 
+test('chess flag fall found while handling an action is broadcast at once', async () => {
+  const t0 = Date.now();
+  fakeNow = t0;
+  try {
+    const timed = async () => {
+      const { clients } = await room('chess', ['W', 'B']);
+      await step(clients, clients[0], { t: 'options', options: { hostColor: 'w', time: '3+2' } });
+      await step(clients, clients[0], { t: 'start' });
+      await step(clients, clients[0], { t: 'action', action: { type: 'move', from: 'e2', to: 'e4' } });
+      return clients;
+    };
+    fakeNow = t0;
+    const [w, b] = await timed();
+    fakeNow = t0 + 181e3;
+    // White claims Black's flag: the claim succeeds and both players see the result.
+    const claimed = await step([w, b], w, { t: 'action', action: { type: 'flag' } });
+    assert.equal(claimed.t, 'room');
+    assert.equal(claimed.view.result.winner, 'w');
+    assert.equal(view(b).result.winner, 'w');
+    closeAll([w, b]);
+
+    fakeNow = t0;
+    const [w2, b2] = await timed();
+    fakeNow = t0 + 181e3;
+    // Black moves after their flag fell: the move is refused but the result still reaches both.
+    const marks = [w2.mark(), b2.mark()];
+    b2.send({ t: 'action', action: { type: 'move', from: 'e7', to: 'e5' } });
+    const err = await b2.next((m) => m.t === 'error', { from: marks[1] });
+    assert.equal(err.code, 'illegal');
+    const seenW = await w2.next((m) => m.t === 'room' && m.view?.status === 'over', { from: marks[0] });
+    const seenB = await b2.next((m) => m.t === 'room' && m.view?.status === 'over', { from: marks[1] });
+    assert.equal(seenW.view.result.winner, 'w');
+    assert.equal(seenB.view.result.winner, 'w');
+    closeAll([w2, b2]);
+  } finally {
+    fakeNow = null;
+  }
+});
+
+test('the host role always points at an existing seat', async () => {
+  const { clients, code, seats } = await room('avalon', ['H', 'G1', 'G2']);
+  const r = app.rooms.rooms.get(code);
+  // Both guests drop, then the host leaves the lobby for good.
+  clients[1].close();
+  clients[2].close();
+  await clients[0].next((m) => m.t === 'room' && m.room.seats.filter((s) => !s.connected).length === 2);
+  clients[0].send({ t: 'leave' });
+  await new Promise((res) => setTimeout(res, 100));
+  assert.ok(app.rooms.rooms.has(code), 'room kept for the disconnected guests');
+  assert.ok(r.seats.some((s) => s.id === r.host), 'host handed to a remaining (disconnected) seat');
+  assert.notEqual(r.host, seats[0]);
+  // A returning guest finds a working host who can start the game.
+  const [g1] = await connect(1);
+  const back = await g1.request({ t: 'join', code, name: 'G1' });
+  assert.ok(back.room.seats.some((s) => s.id === back.room.host));
+  // The sweep repairs a host id that matches no seat.
+  r.host = 's999';
+  const mark = g1.mark();
+  app.rooms.sweep();
+  const repaired = await g1.next((m) => m.t === 'room' && m.notice?.includes('now the host'), { from: mark });
+  assert.ok(repaired.room.seats.some((s) => s.id === repaired.room.host));
+  assert.equal(repaired.room.host, seats[1], 'a connected seat is preferred');
+  closeAll([...clients, g1]);
+});
+
 test('room cap: the server refuses new rooms when full', async () => {
   const capped = createGameServer({ log: () => {}, limits: { maxRooms: 1 } });
   const addr = await capped.listen(0, '127.0.0.1');

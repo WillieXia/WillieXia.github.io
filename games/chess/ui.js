@@ -8,6 +8,7 @@ const FILES = 'abcdefgh';
 
 let selected = null;
 let promo = null; // { from, to }
+let pending = null; // { from, to, promotion } that could also claim a draw
 let clockTimer = null;
 let flagSentFor = null;
 
@@ -16,7 +17,10 @@ export function unmount() {
   clockTimer = null;
   selected = null;
   promo = null;
+  pending = null;
 }
+
+const sameMove = (a, b) => a.from === b.from && a.to === b.to && (a.promotion ?? null) === (b.promotion ?? null);
 
 function parseFen(fen) {
   const board = {};
@@ -41,7 +45,7 @@ export function render(el, ctx) {
   const me = v.you;
   const board = parseFen(v.fen);
   const myTurn = v.status === 'playing' && v.turn === me.color;
-  if (!myTurn) { selected = null; promo = null; }
+  if (!myTurn) { selected = null; promo = null; pending = null; }
   const targets = selected ? v.legal.filter((m) => m.from === selected) : [];
   const ranks = me.color === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
   const files = me.color === 'w' ? [...FILES] : [...FILES].reverse();
@@ -76,17 +80,21 @@ export function render(el, ctx) {
   const controls = v.status === 'playing' ? `
     ${offerIn ? '<span>Your opponent offers a draw.</span> <button class="g-btn primary" data-act="acceptDraw" type="button">Accept</button> <button class="g-btn" data-act="declineDraw" type="button">Decline</button>' : ''}
     <button class="g-btn" data-act="offerDraw" type="button" ${v.drawOffer ? 'disabled' : ''}>${v.drawOffer === me.color ? 'Draw offered' : 'Offer draw'}</button>
-    <button class="g-btn" data-act="claimDraw" type="button" ${v.canClaimDraw ? '' : 'disabled title="Available after threefold repetition or 50 moves without a capture or pawn move"'}>Claim draw</button>
+    ${myTurn ? `<button class="g-btn" data-act="claimDraw" type="button" ${v.canClaimDraw ? '' : 'disabled title="Available after threefold repetition or 50 moves without a capture or pawn move"'}>Claim draw</button>` : ''}
     <button class="g-btn ghost" data-act="resign" type="button">Resign</button>` : '';
   const promoPicker = promo ? `<div class="ch-promo" role="dialog" aria-label="Promote to">${['q', 'r', 'b', 'n'].map((p) => `<button class="g-btn" data-promo="${p}" type="button">${GLYPH[me.color === 'w' ? p.toUpperCase() : p]}</button>`).join('')}
     <button class="g-btn ghost" data-promo="" type="button">Cancel</button></div>` : '';
+  const claimPicker = pending ? `<div class="ch-promo" role="dialog" aria-label="Move or claim a draw">
+    <button class="g-btn" data-pending="move" type="button">Just move</button>
+    <button class="g-btn primary" data-pending="claim" type="button">Move and claim draw</button>
+    <button class="g-btn ghost" data-pending="" type="button">Cancel</button></div>` : '';
 
   patch(el, `
     <div class="ch">
       <div class="ch-player">${esc(nameOf(room, opp.id))} (${opp.color === 'w' ? 'White' : 'Black'}) ${clockFor(opp.color)}</div>
       <div class="ch-board">${squares}</div>
       <div class="ch-player">${esc(nameOf(room, me.id))} (you, ${me.color === 'w' ? 'White' : 'Black'}) ${clockFor(me.color)}</div>
-      ${promoPicker}
+      ${promoPicker}${claimPicker}
       <div class="g-turn">${status}</div>
       <div class="g-panel">${controls}</div>
       ${pairs.length ? `<details class="g-log" open><summary>Moves</summary><ol class="ch-moves">${pairs.join('')}</ol></details>` : ''}
@@ -111,10 +119,27 @@ export function render(el, ctx) {
     clockTimer = setInterval(tick, 250);
   }
 
+  // A move that would make a correct declared-move draw claim (FIDE 9.2/9.3) asks first.
+  const submit = (m) => {
+    selected = null;
+    promo = null;
+    if ((v.claimMoves ?? []).some((c) => sameMove(c, m))) { pending = m; render(el, ctx); return; }
+    send({ type: 'move', ...m });
+    render(el, ctx);
+  };
+
   el.onclick = (e) => {
+    const c = e.target.closest('[data-pending]');
+    if (c) {
+      if (c.dataset.pending === 'move') send({ type: 'move', ...pending });
+      if (c.dataset.pending === 'claim') send({ type: 'claimDraw', move: pending });
+      pending = null;
+      render(el, ctx);
+      return;
+    }
     const p = e.target.closest('[data-promo]');
     if (p) {
-      if (p.dataset.promo) send({ type: 'move', from: promo.from, to: promo.to, promotion: p.dataset.promo });
+      if (p.dataset.promo) { submit({ from: promo.from, to: promo.to, promotion: p.dataset.promo }); return; }
       promo = null; selected = null;
       render(el, ctx);
       return;
@@ -131,8 +156,7 @@ export function render(el, ctx) {
     const move = targets.filter((m) => m.to === sq);
     if (selected && move.length) {
       if (move.some((m) => m.promotion)) { promo = { from: selected, to: sq }; render(el, ctx); return; }
-      send({ type: 'move', from: selected, to: sq });
-      selected = null;
+      submit({ from: selected, to: sq });
       return;
     }
     selected = selected === sq ? null : sq;

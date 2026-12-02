@@ -49,11 +49,12 @@ Enforced: all legal moves (castling only with rights and never out of, through o
 en passant only immediately; promotion requires choosing Q/R/B/N; no move may leave the king in
 check); checkmate and stalemate end the game; insufficient material (K v K, K+minor v K,
 same-colored bishops) is an automatic draw; threefold repetition and the fifty-move rule can be
-claimed by either player when they hold (FIDE 9.2/9.3; FIDE lets the player about to complete
-the repetition claim too, so either side may claim); fivefold repetition and the 75-move rule
-end the game automatically (FIDE 9.6); draw offers (a move by the opponent declines),
-resignation; optional clock with increment; flag fall loses unless the opponent has only a
-king (FIDE 6.9).
+claimed only by the player having the move (FIDE 9.2/9.3), either on the current position or by
+declaring a legal move that would complete the repetition or the 50 moves; a correct declared
+claim draws without the move being played, an incorrect one plays the declared move (FIDE 9.4);
+fivefold repetition and the 75-move rule end the game automatically (FIDE 9.6); draw offers (a
+move by the opponent declines), resignation; optional clock with increment; flag fall loses
+unless the opponent has only a king (FIDE 6.9).
 
 Deviations: the clock starts after White's first move (common online practice); the dead
 position rule is applied through chess.js's insufficient-material check, which covers the

@@ -120,9 +120,11 @@ test('threefold repetition can be claimed; fivefold ends the game automatically'
   const cycle = 'g1f3 g8f6 f3g1 f6g8';
   s = play(s, cycle);
   illegal(s, 'w', { type: 'claimDraw' }, /No draw/); // position seen twice
-  s = play(s, cycle); // initial position now seen three times
+  s = play(s, cycle); // initial position now seen three times, White to move
   assert.equal(G.viewFor(s, 'w').canClaimDraw, true);
-  const claimed = G.applyAction(s, 'b', { type: 'claimDraw' });
+  assert.equal(G.viewFor(s, 'b').canClaimDraw, false, 'only the side to move may claim');
+  illegal(s, 'b', { type: 'claimDraw' }, /whose turn/);
+  const claimed = G.applyAction(s, 'w', { type: 'claimDraw' });
   assert.ok(claimed.ok);
   assert.equal(claimed.state.result.reason, 'threefold repetition (claimed)');
   s = play(s, cycle);
@@ -137,6 +139,8 @@ test('the fifty-move rule can be claimed; seventy-five moves end the game', () =
   illegal(s, 'w', { type: 'claimDraw' }, /No draw/);
   const s2 = mv(s, 'h1', 'h2'); // halfmove clock reaches 100
   assert.equal(G.viewFor(s2, 'b').canClaimDraw, true);
+  assert.equal(G.viewFor(s2, 'w').canClaimDraw, false);
+  illegal(s2, 'w', { type: 'claimDraw' }, /whose turn/);
   assert.equal(G.applyAction(s2, 'b', { type: 'claimDraw' }).state.result.reason, 'fifty-move rule (claimed)');
   // A pawn move resets the count.
   const reset = mv(game('4k3/8/8/8/8/8/P7/4K2R w K - 99 80'), 'a2', 'a3');
@@ -144,6 +148,38 @@ test('the fifty-move rule can be claimed; seventy-five moves end the game', () =
   const s75 = mv(game('4k3/8/8/8/8/8/8/4K2R w K - 149 120'), 'h1', 'h2');
   assert.equal(s75.status, 'over');
   assert.equal(s75.result.reason, 'seventy-five-move rule');
+});
+
+test('a draw may be claimed by declaring the move that completes it (FIDE 9.2/9.3/9.4)', () => {
+  const cycle = 'g1f3 g8f6 f3g1 f6g8';
+  // Black to move; the start position has occurred twice, so ...Ng8 would bring it a third time.
+  let s = play(game(), `${cycle} g1f3 g8f6 f3g1`);
+  const v = G.viewFor(s, 'b');
+  assert.equal(v.canClaimDraw, false);
+  assert.deepEqual(v.claimMoves, [{ from: 'f6', to: 'g8', promotion: null }]);
+  assert.deepEqual(G.viewFor(s, 'w').claimMoves, [], 'never offered to the side not to move');
+  illegal(s, 'w', { type: 'claimDraw', move: { from: 'g1', to: 'f3' } }, /whose turn/);
+  illegal(s, 'b', { type: 'claimDraw', move: { from: 'f6', to: 'f5' } }, /Illegal/);
+  // Correct claim: drawn, and the declared move is not played.
+  const ok = G.applyAction(s, 'b', { type: 'claimDraw', move: { from: 'f6', to: 'g8' } });
+  assert.ok(ok.ok);
+  assert.equal(ok.state.result.reason, 'threefold repetition (claimed)');
+  assert.equal(ok.state.moves.length, s.moves.length);
+  // Incorrect claim: the declared move is played and the game goes on.
+  const bad = G.applyAction(s, 'b', { type: 'claimDraw', move: { from: 'b8', to: 'c6' } });
+  assert.ok(bad.ok);
+  assert.equal(bad.state.status, 'playing');
+  assert.equal(bad.state.moves.at(-1).san, 'Nc6');
+  assert.equal(G.viewFor(bad.state, 'w').turn, 'w');
+  // Fifty-move form: halfmove clock 99, a quiet move reaches 100 but a pawn move does not.
+  s = game('4k3/8/8/8/8/8/P7/4K2R w K - 99 80');
+  const quiet = G.viewFor(s, 'w').claimMoves;
+  assert.ok(quiet.some((m) => m.from === 'h1' && m.to === 'h2'));
+  assert.ok(!quiet.some((m) => m.from === 'a2'));
+  assert.equal(G.applyAction(s, 'w', { type: 'claimDraw', move: { from: 'h1', to: 'h2' } }).state.result.reason, 'fifty-move rule (claimed)');
+  const pawn = G.applyAction(s, 'w', { type: 'claimDraw', move: { from: 'a2', to: 'a3' } }).state;
+  assert.equal(pawn.status, 'playing');
+  assert.equal(pawn.moves.at(-1).san, 'a3');
 });
 
 test('insufficient material is an automatic draw', () => {

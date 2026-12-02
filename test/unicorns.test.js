@@ -397,6 +397,19 @@ test('Rhinocorn: destroy at the beginning of your turn, then the turn ends at on
   assert.equal(P(s, 'p1').hand.length, handBefore);
 });
 
+test('Rhinocorn ending the turn also skips the remaining beginning-of-turn effects', () => {
+  let s = scenario(2);
+  add(s, 'rhinocorn', 'stable', 'p1');
+  add(s, 'glitter_bomb', 'stable', 'p1');
+  const victim = add(s, 'basic_red', 'stable', 'p0');
+  s = act(s, 'p0', { type: 'drawCard' });
+  assert.ok(promptFor(s).eligible.length >= 2, 'both effects offered at first');
+  s = act(s, 'p1', { type: 'useEffect', cid: P(s, 'p1').stable.find((c) => s.defs[c] === 'rhinocorn') });
+  s = choose(s, 'p1', [victim]);
+  assert.equal(turnOf(s), 'p0', 'no further Glitter Bomb prompt after the turn ended');
+  assert.notEqual(promptFor(s)?.kind === 'bot' && promptFor(s).player, 'p1');
+});
+
 test('Sadistic Ritual is mandatory at the beginning of your turn', () => {
   let s = scenario(2, { deck: ['basic_green', 'basic_green'] });
   add(s, 'sadistic_ritual', 'stable', 'p1');

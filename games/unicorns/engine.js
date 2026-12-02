@@ -394,6 +394,7 @@ function runTask(s, t, rng) {
       return;
     }
     case 'botMenu': {
+      if (s.turn.endNow) { pushFront(s, { op: 'drawPhase' }); return; }
       const opts = botOptions(s);
       if (!opts.length) { pushFront(s, { op: 'drawPhase' }); return; }
       s.prompt = { kind: 'bot', player: currentId(s), label: 'Use beginning-of-turn effects, then draw.', eligible: opts };

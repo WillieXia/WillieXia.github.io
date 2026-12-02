@@ -149,9 +149,14 @@ export class RoomManager {
       }
       case 'action': {
         if (room.phase !== 'playing') return this.error(client, 'The game has not started.');
-        this.tickRoom(room);
+        // A flag fall noticed here is broadcast even if the action itself is then refused.
+        const ticked = this.tickRoom(room);
+        if (ticked && msg.action.type === 'flag') return this.broadcast(room);
         const res = room.engine.applyAction(room.state, seat.id, msg.action, { rng: this.rng, now: this.now(), isHost });
-        if (!res.ok) return this.error(client, res.error, 'illegal');
+        if (!res.ok) {
+          if (ticked) this.broadcast(room);
+          return this.error(client, res.error, 'illegal');
+        }
         room.state = res.state;
         return this.broadcast(room);
       }
@@ -227,14 +232,16 @@ export class RoomManager {
     seat.awaySince = this.now();
     if (explicit) seat.left = true;
     if (room.phase === 'lobby' && explicit) room.seats = room.seats.filter((s) => s !== seat);
-    if (room.host === seat.id && explicit) this.passHost(room);
+    if (room.host === seat.id && explicit) this.passHost(room, true);
     if (!room.seats.some((s) => s.client)) room.emptySince = this.now();
     if (!room.seats.length) { this.rooms.delete(room.code); return; }
     this.broadcast(room, explicit ? `${seat.name} left.` : `${seat.name} disconnected.`);
   }
 
-  passHost(room) {
-    const next = room.seats.find((s) => s.client && s.id !== room.host);
+  /** Hand the host role to a connected seat; with anySeat, fall back to any other seat so room.host never dangles. */
+  passHost(room, anySeat = false) {
+    const others = room.seats.filter((s) => s.id !== room.host);
+    const next = others.find((s) => s.client) ?? (anySeat ? others[0] : null);
     if (!next) return false;
     room.host = next.id;
     return next;
@@ -260,7 +267,10 @@ export class RoomManager {
         continue;
       }
       const host = room.seats.find((s) => s.id === room.host);
-      if (host && !host.client && host.awaySince !== null && now - host.awaySince > this.limits.hostGraceMs) {
+      if (!host) {
+        const next = this.passHost(room, true);
+        if (next) this.broadcast(room, `${next.name} is now the host.`);
+      } else if (!host.client && host.awaySince !== null && now - host.awaySince > this.limits.hostGraceMs) {
         const next = this.passHost(room);
         if (next) this.broadcast(room, `${host.name} is away; ${next.name} is now the host.`);
       }
