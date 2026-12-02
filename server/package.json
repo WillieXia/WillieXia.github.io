@@ -1,0 +1,15 @@
+{
+  "name": "williexia-games-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authoritative WebSocket game server for the games on williexia.github.io (Avalon, Codenames, Chess, Unstable Unicorns).",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "cd .. && node --test \"test/**/*.test.js\""
+  }
+}
