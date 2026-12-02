@@ -33,7 +33,11 @@ if (grid && params.get('game') && document.querySelector(`[data-game="${params.g
   openGame(params.get('game'), (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5));
 } else if (grid && location.hash === '#games') {
   // After a reload, drop straight back into a room we still hold a seat in.
-  const saved = [...grid.querySelectorAll('[data-game]')].map((c) => c.dataset.game)
-    .find((g) => { try { return !!localStorage.getItem(`wx-games:session:${g}`); } catch { return false; } });
-  if (saved) openGame(saved);
+  import('../games/config.js').then(({ serverUrl, sessionKey }) => {
+    const url = serverUrl();
+    if (!url) return;
+    const saved = [...grid.querySelectorAll('[data-game]')].map((c) => c.dataset.game)
+      .find((g) => { try { return !!localStorage.getItem(sessionKey(g, url)); } catch { return false; } });
+    if (saved) openGame(saved);
+  }).catch(() => {});
 }

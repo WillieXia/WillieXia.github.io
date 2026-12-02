@@ -65,12 +65,13 @@ export function createGame(players, options, rng, setup = {}) {
   };
 }
 
-/** Rebuild the chess.js position and repetition counts from the move list. */
+/** Rebuild the chess.js position and the repetition counts of positions reached since the last capture or pawn move. */
 export function replay(s) {
   const chess = s.startFen ? new Chess(s.startFen) : new Chess();
   const counts = new Map([[chess.hash(), 1]]);
   for (const m of s.moves) {
-    chess.move({ from: m.from, to: m.to, promotion: m.promotion });
+    const mv = chess.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (mv.piece === 'p' || mv.captured) counts.clear();
     const h = chess.hash();
     counts.set(h, (counts.get(h) ?? 0) + 1);
   }

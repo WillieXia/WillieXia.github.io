@@ -1,7 +1,7 @@
 // Game shell: name/host/join screen, room lobby, and the in-game frame.
 // Loaded only when a game card is opened (see js/main.js).
 
-import { serverUrl } from '../config.js';
+import { serverUrl, sessionKey, STORE } from '../config.js';
 import { GameConnection } from './client.js';
 import { esc, patch } from './ui.js';
 
@@ -12,9 +12,9 @@ export const GAMES = {
   unicorns: { name: 'Unstable Unicorns', emoji: '🦄', players: '2-8 players', blurb: 'Build a Unicorn army, Neigh your friends, betray everyone.' },
 };
 
-const STORE = 'wx-games';
-const load = (k) => { try { return JSON.parse(localStorage.getItem(`${STORE}:${k}`)); } catch { return null; } };
-const save = (k, v) => { try { if (v === null) localStorage.removeItem(`${STORE}:${k}`); else localStorage.setItem(`${STORE}:${k}`, JSON.stringify(v)); } catch { /* private mode */ } };
+const NAME_KEY = `${STORE}:name`;
+const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = (k, v) => { if (!k) return; try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 let current = null;
 
@@ -49,7 +49,8 @@ class Shell {
     this.view = null;
     this.notice = '';
     this.error = '';
-    this.session = load(`session:${game}`);
+    this.sessionKey = this.url ? sessionKey(game, this.url) : null;
+    this.session = this.sessionKey ? load(this.sessionKey) : null;
     this.prefillCode = joinCode ?? '';
     this.ui = null;
     this.uiModule = null;
@@ -105,8 +106,8 @@ class Shell {
     switch (m.t) {
       case 'welcome':
         this.session = { code: m.code, token: m.token, name: m.name };
-        save(`session:${this.game}`, this.session);
-        save('name', m.name);
+        save(this.sessionKey, this.session);
+        save(NAME_KEY, m.name);
         this.error = '';
         break;
       case 'room':
@@ -122,7 +123,7 @@ class Shell {
         if (['bad_code', 'bad_token'].includes(m.code) && this.session && !this.room) {
           // Our saved seat is gone (room expired); forget it quietly.
           this.session = null;
-          save(`session:${this.game}`, null);
+          save(this.sessionKey, null);
         }
         this.flash(m.error);
         return;
@@ -138,7 +139,7 @@ class Shell {
 
   leaveRoom(reason = '') {
     this.session = null;
-    save(`session:${this.game}`, null);
+    save(this.sessionKey, null);
     this.room = null;
     this.view = null;
     this.uiModule?.unmount?.();
@@ -174,7 +175,7 @@ class Shell {
     else if (act === 'endgame') { if (confirm('End this game for everyone and go back to the lobby?')) this.send({ t: 'lobby' }); }
     else if (act === 'kick') this.send({ t: 'kick', seat: b.dataset.seat });
     else if (act === 'rejoin') this.connectThen({ t: 'resume', code: this.session.code, token: this.session.token });
-    else if (act === 'forget') { this.session = null; save(`session:${this.game}`, null); this.render(); }
+    else if (act === 'forget') { this.session = null; save(this.sessionKey, null); this.render(); }
     else if (act === 'retry') this.conn?.reconnectNow();
     else if (act === 'copy') {
       const link = `${location.origin}${location.pathname}?game=${this.game}&room=${this.room.code}#games`;
@@ -190,7 +191,7 @@ class Shell {
     if (!name) return this.flash('Enter your name first.');
     const action = which ?? (code ? 'join' : 'host');
     if (action === 'join' && !/^[A-Z]{5}$/.test(code)) return this.flash('Room codes are 5 letters.');
-    save('name', name);
+    save(NAME_KEY, name);
     this.error = '';
     this.connectThen(action === 'host' ? { t: 'create', game: this.game, name } : { t: 'join', code, name });
   }
@@ -229,7 +230,7 @@ class Shell {
 
   renderEntry() {
     this.gameEl = null;
-    const name = load('name') ?? '';
+    const name = load(NAME_KEY) ?? '';
     const s = this.session;
     patch(this.body, `
       <p class="muted">${esc(this.meta.blurb)} <b>${esc(this.meta.players)}.</b></p>
@@ -263,8 +264,8 @@ class Shell {
     const allOn = r.seats.every((s) => s.connected);
     const opts = (r.optionSpecs ?? []).map((o) => {
       const v = r.options[o.key];
-      if (o.type === 'bool') return `<label class="g-opt"><input type="checkbox" data-option="${o.key}" ${v ? 'checked' : ''} ${isHost ? '' : 'disabled'}> ${esc(o.label)}</label>`;
-      return `<label class="g-opt">${esc(o.label)} <select data-option="${o.key}" ${isHost ? '' : 'disabled'}>${o.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === v ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>`;
+      if (o.type === 'bool') return `<label class="g-opt"><input type="checkbox" data-option="${esc(o.key)}" ${v ? 'checked' : ''} ${isHost ? '' : 'disabled'}> ${esc(o.label)}</label>`;
+      return `<label class="g-opt">${esc(o.label)} <select data-option="${esc(o.key)}" ${isHost ? '' : 'disabled'}>${o.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === v ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>`;
     }).join('');
     patch(this.body, `
       <div class="g-lobby">
@@ -274,7 +275,7 @@ class Shell {
         <h4>Players (${n}/${r.maxPlayers})</h4>
         <ul class="g-seats">${r.seats.map((s) => `<li class="${s.connected ? '' : 'away'}">
           <span class="dot ${s.connected ? 'on' : ''}"></span>${esc(s.name)}${s.id === r.host ? ' <span class="g-badge">host</span>' : ''}${s.id === this.you ? ' <span class="g-badge you">you</span>' : ''}
-          ${isHost && s.id !== this.you ? `<button class="g-x" data-shell="kick" data-seat="${s.id}" type="button" aria-label="Remove ${esc(s.name)}">✕</button>` : ''}</li>`).join('')}</ul>
+          ${isHost && s.id !== this.you ? `<button class="g-x" data-shell="kick" data-seat="${esc(s.id)}" type="button" aria-label="Remove ${esc(s.name)}">✕</button>` : ''}</li>`).join('')}</ul>
         ${opts ? `<h4>Options</h4><div class="g-opts">${opts}</div>` : ''}
         <div class="g-actions">
           ${isHost

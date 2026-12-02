@@ -11,3 +11,8 @@ export function serverUrl(loc = globalThis.location) {
   if (['localhost', '127.0.0.1'].includes(loc.hostname)) return `ws://${loc.hostname}:8787/ws`;
   return null;
 }
+
+export const STORE = 'wx-games';
+
+/** localStorage key for a saved seat: per game and per server, so a token only goes back to the server that issued it. */
+export const sessionKey = (game, url) => `${STORE}:session:${game}:${url}`;

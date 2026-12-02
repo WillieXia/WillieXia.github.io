@@ -257,3 +257,14 @@ test('views include the legal moves for the side to move only while playing', ()
   const random = G.createGame(P, { hostColor: 'random', time: 'none' }, seeded(5));
   assert.notEqual(random.players[0].color, random.players[1].color);
 });
+
+test('repetition counts only cover positions since the last capture or pawn move', () => {
+  const early = play(game(), 'g1f3 g8f6 f3g1 f6g8');
+  assert.equal(G.replay(early).counts.get(G.replay(early).chess.hash()), 2);
+  const s = play(early, 'e2e4');
+  const { counts } = G.replay(s);
+  assert.equal(counts.size, 1, 'positions before the pawn move can never recur');
+  assert.deepEqual(G.viewFor(s, 'b').claimMoves, []);
+  const back = play(s, 'g8f6 g1f3 f6g8 f3g1 g8f6 g1f3 f6g8');
+  assert.deepEqual(G.viewFor(back, 'w').claimMoves, [{ from: 'f3', to: 'g1', promotion: null }]);
+});
