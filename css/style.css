@@ -135,11 +135,12 @@ h2 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
 }
 .job:hover { box-shadow: 0 8px 22px rgba(30,64,175,.15); transform: translateY(-2px); }
 .logo {
-  flex: none; width: 56px; height: 56px; border-radius: 50%;
+  flex: none; width: 88px; height: 56px; border-radius: 16px; background: #fff;
   border: 3px solid var(--navy); box-shadow: 3px 3px 0 var(--navy);
-  color: #fff; font-weight: 800; font-size: 1.5rem;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; padding: 8px;
 }
+.logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo.letter { color: #fff; font-weight: 800; font-size: 1.5rem; padding: 0; }
 .job-body { flex: 1; min-width: 0; }
 .job-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .job-head h4 { margin: 0; font-size: 1.05rem; }
