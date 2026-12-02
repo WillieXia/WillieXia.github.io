@@ -166,3 +166,7 @@ h2 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
 .hobby:hover { transform: translateY(-4px) rotate(2deg); }
 
 @media (max-width: 560px) { .job { flex-direction: column; } }
+
+/* Skill icons */
+.chips.big span { display: inline-flex; align-items: center; gap: 7px; }
+.chips.big span img { width: 18px; height: 18px; object-fit: contain; }
