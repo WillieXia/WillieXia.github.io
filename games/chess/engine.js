@@ -35,6 +35,7 @@ export const meta = {
 };
 
 const COLOR_NAME = { w: 'White', b: 'Black' };
+const INCORRECT_CLAIM_BONUS_MS = 2 * 60e3;
 const swap = (c) => (c === 'w' ? 'b' : 'w');
 
 export function normalizeOptions(raw, n) {
@@ -214,6 +215,8 @@ export function applyAction(state, pid, action, ctx = {}) {
         // FIDE 9.4: an incorrect claim with a declared move means the move stands.
         s.log.push(`${COLOR_NAME[color]}'s draw claim was incorrect; the declared move is played.`);
         playMove(s, chess, counts, color, m.move, now);
+        // FIDE 9.5.3: the opponent receives two extra minutes.
+        if (s.clock && s.status === 'playing') s.clock[swap(color)] += INCORRECT_CLAIM_BONUS_MS;
         return ok(s);
       }
       if (repetitions >= 3) { finish(s, null, 'threefold repetition (claimed)'); return ok(s); }

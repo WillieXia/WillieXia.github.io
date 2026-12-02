@@ -171,6 +171,18 @@ test('a draw may be claimed by declaring the move that completes it (FIDE 9.2/9.
   assert.equal(bad.state.status, 'playing');
   assert.equal(bad.state.moves.at(-1).san, 'Nc6');
   assert.equal(G.viewFor(bad.state, 'w').turn, 'w');
+  // In a clocked game an incorrect claim also gives the opponent two extra minutes (FIDE 9.5.3).
+  const t = `${cycle} g1f3 g8f6 f3g1`.split(' ')
+    .reduce((st, m, i) => mv(st, m.slice(0, 2), m.slice(2, 4), undefined, i * 100), game(undefined, { hostColor: 'w', time: '5+0' }));
+  const timed = G.applyAction(t, 'b', { type: 'claimDraw', move: { from: 'b8', to: 'c6' } }, { now: 3600 });
+  assert.ok(timed.ok);
+  assert.equal(timed.state.moves.at(-1).san, 'Nc6');
+  assert.equal(timed.state.clock.b, t.clock.b - 3000);
+  assert.equal(timed.state.clock.w, 300000 - 300 + 120000, 'White used 3 x 100 ms, then gained two minutes');
+  assert.equal(timed.state.clock.w, t.clock.w + 120000);
+  const fair = G.applyAction(t, 'b', { type: 'claimDraw', move: { from: 'f6', to: 'g8' } }, { now: 3600 });
+  assert.equal(fair.state.result.reason, 'threefold repetition (claimed)');
+  assert.equal(fair.state.clock.w, t.clock.w, 'no bonus for a correct claim');
   // Fifty-move form: halfmove clock 99, a quiet move reaches 100 but a pawn move does not.
   s = game('4k3/8/8/8/8/8/P7/4K2R w K - 99 80');
   const quiet = G.viewFor(s, 'w').claimMoves;

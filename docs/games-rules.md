@@ -51,7 +51,8 @@ check); checkmate and stalemate end the game; insufficient material (K v K, K+mi
 same-colored bishops) is an automatic draw; threefold repetition and the fifty-move rule can be
 claimed only by the player having the move (FIDE 9.2/9.3), either on the current position or by
 declaring a legal move that would complete the repetition or the 50 moves; a correct declared
-claim draws without the move being played, an incorrect one plays the declared move (FIDE 9.4);
+claim draws without the move being played, an incorrect one plays the declared move (FIDE 9.4)
+and, with a clock, adds two minutes to the opponent's time (FIDE 9.5.3);
 fivefold repetition and the 75-move rule end the game automatically (FIDE 9.6); draw offers (a
 move by the opponent declines), resignation; optional clock with increment; flag fall loses
 unless the opponent has only a king (FIDE 6.9).
