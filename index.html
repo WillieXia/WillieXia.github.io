@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Willie Xia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+
+  <header class="glass nav">
+    <a class="brand" href="#about">willie <span>✦</span></a>
+    <nav aria-label="Main menu">
+      <a href="#about" data-tab="about">About</a>
+      <a href="#resume" data-tab="resume">Resume</a>
+      <a href="#blog" data-tab="blog">Blog</a>
+      <a href="#games" data-tab="games">Games</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="about" class="tab">
+      <div class="glass hero">
+        <div class="mono eyebrow">&gt; hello, world</div>
+        <h1>I'm Willie.</h1>
+        <p class="lead">I solve problems by designing and building things</p>
+        <div class="actions">
+          <a class="btn primary" href="#games">See my games</a>
+          <a class="btn outline" href="#resume">Resume</a>
+        </div>
+      </div>
+      <div class="mascot-wrap" aria-hidden="true">
+        <div class="bubble">let's play a game!</div>
+        <div class="mascot"><span>◕ ◕</span></div>
+      </div>
+    </section>
+
+    <section id="resume" class="tab">
+      <div class="glass panel">
+        <h2>Resume</h2>
+        <p class="muted">Experience timeline coming soon.</p>
+      </div>
+    </section>
+
+    <section id="blog" class="tab">
+      <div class="glass panel">
+        <h2>Blog</h2>
+        <p class="muted">No posts yet. Check back soon!</p>
+      </div>
+    </section>
+
+    <section id="games" class="tab">
+      <div class="glass panel">
+        <h2>Games</h2>
+        <div class="game-grid">
+          <div class="card"><span class="emoji">⚔️</span><h3>Avalon</h3><span class="tag">coming soon</span></div>
+          <div class="card"><span class="emoji">🕵️</span><h3>Codenames</h3><span class="tag">coming soon</span></div>
+          <div class="card"><span class="emoji">♟️</span><h3>Chess</h3><span class="tag">coming soon</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
