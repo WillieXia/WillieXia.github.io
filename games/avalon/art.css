@@ -1,0 +1,115 @@
+/* Avalon artwork: manuscript parchment, ink and enamel. */
+.av {
+  --av-ink: #352217;
+  --av-rim: #785c3d;
+  --av-paper: #fff3db;
+}
+.av .av-role {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid var(--av-rim);
+  border-radius: 15px;
+  background: var(--av-paper);
+  color: var(--av-ink);
+  box-shadow: 0 4px var(--av-rim), 0 7px 12px #35221722;
+}
+.av .av-role.evil { background: #fff0e5; }
+.av .av-role.av-role-hidden { grid-template-columns: minmax(0, 1fr); }
+.av .av-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  border: 1px solid var(--av-rim);
+  border-radius: 9px;
+}
+.av-role-copy { padding: 3px 4px; overflow-wrap: anywhere; }
+.av-role-head { display: flex; align-items: center; gap: 5px 12px; flex-wrap: wrap; }
+.av-role .av-rolename { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; line-height: 1.2; }
+.av .av-role .g-btn {
+  position: static;
+  margin-inline-start: auto;
+  color: var(--av-ink);
+  border-color: var(--av-rim);
+}
+.av .av-role .muted { margin-top: 4px; color: #614631; }
+.av .av-mark { width: 1.15em; height: 1.15em; flex: none; }
+.av .av-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .24em;
+  border: 1px solid #d6b889;
+  background: #f9ecd6;
+  color: var(--av-ink);
+}
+.av .av-badge.good { background: #e6eee0; border-color: #9ba784; color: #2d472f; }
+.av .av-badge.evil { background: #f5e0dd; border-color: #c69a94; color: #6d3041; }
+.av .av-badge.you { background: #f7e2a4; }
+.av .av-card-action { display: inline-flex; align-items: center; gap: .35em; }
+
+.av .av-board { flex-direction: column; align-items: flex-start; margin-top: 18px; }
+.av .av-quests {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(3px, 1.1vw, 10px);
+  width: min(100%, 29rem);
+}
+.av .av-quest {
+  --shield-face: #f5e8d2;
+  --shield-ink: #604a36;
+  color: var(--shield-ink);
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: .72rem;
+  line-height: 1.15;
+}
+.av .av-quest.now { --shield-face: #fce4a0; --shield-ink: #664512; }
+.av .av-quest.ok { --shield-face: #dcebdc; --shield-ink: #2c5139; }
+.av .av-quest.bad { --shield-face: #f5dbd9; --shield-ink: #782e38; }
+.av .av-shield { display: block; width: min(100%, 3.35rem); height: auto; }
+.av-shield-rim { fill: var(--shield-face); stroke: currentColor; stroke-width: 2; }
+.av-shield-line { fill: none; stroke: currentColor; opacity: .45; }
+.av-shield text { fill: currentColor; font: 800 16px Georgia, serif; }
+.av .av-quest small { font-size: .65rem; }
+.av .av-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 470px) {
+  .av .av-role { grid-template-columns: minmax(0, 1fr); }
+  .av .av-portrait { max-width: 20rem; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av .av-role:not(.av-role-hidden) { transition: transform .18s ease-out, box-shadow .18s ease-out; }
+  .av .av-role:not(.av-role-hidden):has(.g-btn:focus-visible) {
+    transform: translateY(-3px);
+    box-shadow: 0 7px var(--av-rim), 0 10px 15px #35221728;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .av .av-role:not(.av-role-hidden):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px var(--av-rim), 0 10px 15px #35221728;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av .g-btn { transition: none; }
+  .av .g-btn:hover:not(:disabled) { transform: none; }
+}

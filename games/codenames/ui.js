@@ -1,6 +1,16 @@
 // Codenames screen.
 
 import { esc, patch, nameOf, logHtml } from '../lib/ui.js';
+import { animateOnce } from '../lib/motion.js';
+
+const covers = {
+  red: '<path d="m24 5 19 34H5zM17 28h14m-12 6h10"/>',
+  blue: '<circle cx="24" cy="24" r="17"/><path d="m24 14 8 10-8 10-8-10z"/>',
+  neutral: '<path d="M8 16h32v22H8zM16 12h16M14 24h20m-20 6h20"/>',
+  assassin: '<path d="M6 24q18-23 36 0-18 23-36 0zm5 15L37 9"/>',
+};
+const grids = new WeakMap();
+const coverArt = (team) => `<svg class="cn-cover" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">${covers[team]}</g></svg>`;
 
 export function unmount() {}
 
@@ -34,7 +44,7 @@ export function render(el, ctx) {
       const k = v.key[i];
       const cls = ['cn-card', v.revealed[i] ? `rev ${k}` : k ? `hint ${k}` : ''].join(' ');
       return `<button class="${cls}" data-act="guess" data-i="${i}" type="button" ${canGuess && !v.revealed[i] ? '' : 'disabled'}
-        aria-label="${esc(w)}${v.revealed[i] ? `, ${k}` : ''}">${esc(w)}</button>`;
+        aria-label="${esc(w)}${k ? `, ${k}${v.revealed[i] ? ' revealed' : ''}` : ''}">${k ? coverArt(k) : ''}<span>${esc(w)}</span></button>`;
     }).join('');
     const left = v.maxGuesses === null ? 'unlimited guesses' : `${v.maxGuesses - v.guessesMade} guess(es) left`;
     let turn;
@@ -58,7 +68,19 @@ export function render(el, ctx) {
       <div class="cn-setup small"><div class="cn-team red"><h4>Red</h4><ul>${teamList('red')}</ul></div><div class="cn-team blue"><h4>Blue</h4><ul>${teamList('blue')}</ul></div></div>
       ${v.clues.length ? `<details class="g-log"><summary>Clues</summary><ol>${v.clues.map((c) => `<li class="cn-${c.team}">${esc(c.word)} ${c.number === 'inf' ? '∞' : c.number}</li>`).join('')}</ol></details>` : ''}`;
   }
+  const previous = grids.get(el);
+  const sameRound = v.phase !== 'setup' && previous?.room === room.code &&
+    v.words.length === previous.words.length && v.words.every((word, i) => word === previous.words[i]);
+  if (v.phase === 'setup') grids.delete(el);
+  else grids.set(el, { room: room.code, words: v.words, revealed: v.revealed });
   patch(el, `<div class="cn">${html}${logHtml(v.log)}</div>`);
+  if (sameRound) v.revealed.forEach((revealed, i) => {
+    if (revealed && !previous.revealed[i]) animateOnce(el.querySelector(`.cn-card[data-i="${i}"]`), [
+      { transform: 'perspective(480px) rotateX(-84deg) translateY(-9px)', opacity: .75 },
+      { offset: .78, transform: 'perspective(480px) rotateX(7deg)', opacity: 1 },
+      { transform: 'perspective(480px) rotateX(0)' },
+    ], 320);
+  });
 
   el.onclick = (e) => {
     const b = e.target.closest('[data-act]');

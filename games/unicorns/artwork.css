@@ -1,0 +1,130 @@
+/* Unstable Unicorns card illustrations and interaction; scoped to this game. */
+.uu .uu-row { gap: .55rem; }
+.uu .uu-hand { gap: .8rem; padding-block: .45rem; }
+
+.uu .t-baby      { --uu-face: #f5eeff; --uu-rim: #7662a5; }
+.uu .t-basic     { --uu-face: #edf8f3; --uu-rim: #537a71; }
+.uu .t-magical   { --uu-face: #f2ecfc; --uu-rim: #735d9b; }
+.uu .t-magic     { --uu-face: #edf5ff; --uu-rim: #5576a7; }
+.uu .t-upgrade   { --uu-face: #fff5df; --uu-rim: #94612e; }
+.uu .t-downgrade { --uu-face: #fbebf4; --uu-rim: #905e83; }
+.uu .t-instant   { --uu-face: #fff0f2; --uu-rim: #9c5269; }
+
+.uu .uu-card {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: .2rem;
+  padding: .32rem;
+  border: 1px solid var(--uu-rim);
+  background: var(--uu-face);
+  color: #302646;
+  box-shadow: 0 .2rem var(--uu-rim), 0 .27rem .55rem #30264624;
+  transition: transform 180ms cubic-bezier(.2,.8,.25,1), box-shadow 180ms;
+  touch-action: manipulation;
+}
+.uu .uu-card.can { --uu-rim: #315caf; }
+.uu .uu-card.picked { --uu-rim: #735c18; background: #fff0ad; }
+.uu .uu-card:focus-visible,
+.uu .uu-card.uu-lifted {
+  outline: 3px solid #315caf;
+  outline-offset: 2px;
+}
+.uu .uu-card:is(:focus-visible, .uu-lifted) {
+  z-index: 1;
+  transform: perspective(800px) translateY(-.35rem) rotateX(7deg);
+  box-shadow: 0 .38rem var(--uu-rim), 0 .7rem .85rem #30264642;
+}
+@media (hover: hover) {
+  .uu .uu-card:hover {
+    z-index: 1;
+    transform: perspective(800px) translateY(-.35rem) rotateX(7deg);
+    box-shadow: 0 .38rem var(--uu-rim), 0 .7rem .85rem #30264642;
+  }
+}
+.uu .uu-art { display: block; width: 100%; }
+.uu .uu-art svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  border: 1px solid var(--uu-rim, #7662a5);
+  border-radius: .5rem;
+}
+/* Class names in the three approved art-study SVGs. */
+.uu .uu-art .outline { stroke: #302646; stroke-width: 3.7; stroke-linecap: round; stroke-linejoin: round; }
+.uu .uu-art .stars { fill: none; stroke: #fff6b5; stroke-width: 2; stroke-linecap: round; }
+.uu .uu-art .k-cloud { fill: #ffffffad; }
+.uu .uu-art .grain { opacity: .5; }
+
+.uu .uu-name { margin-top: .14rem; }
+.uu .uu-type { color: #51476a; }
+.uu .uu-card .uu-text { font-size: .68rem; }
+.uu .uu-count, .uu .uu-hand-count { display: inline-flex; align-items: center; gap: .2rem; }
+.uu .uu-icon { width: 1.12em; height: 1.12em; }
+
+.uu .uu-preview {
+  box-sizing: border-box;
+  width: min(23rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #7662a5;
+  border-radius: 1.15rem;
+  background: #f5eeff;
+  color: #302646;
+  box-shadow: 0 .4rem #7662a5, 0 1rem 3rem #24193c4f;
+  overscroll-behavior: contain;
+}
+.uu .uu-preview[open] { animation: uu-preview-in 180ms ease-out both; }
+.uu .uu-preview::backdrop { background: #25193e79; }
+.uu .uu-preview-body { padding: .65rem; background: var(--uu-face); }
+.uu .uu-preview-body .uu-art svg { border-radius: .7rem; }
+.uu .uu-preview-copy { padding: .6rem .35rem .25rem; }
+.uu .uu-preview .uu-type { font-weight: 800; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; }
+.uu .uu-preview h3 { margin: .15rem 0 .35rem; line-height: 1.2; }
+.uu .uu-preview p { margin: 0 0 .5rem; line-height: 1.4; }
+.uu .uu-preview .uu-note { font-size: .85rem; }
+.uu .uu-preview-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; padding: .3rem; }
+.uu .uu-preview-actions .g-btn { min-height: 2.75rem; }
+
+.uu .uu-neigh {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  padding: .23rem .48rem .23rem .25rem;
+  border: 1px solid #db9aac;
+  border-radius: .6rem;
+  background: #fff0f2;
+  color: #812941;
+}
+.uu .uu-neigh .uu-art { width: 2.6rem; flex: none; }
+.uu .uu-neigh-new { animation: uu-neigh-in 320ms ease-out both; }
+.uu .uu-neigh-settled { animation: uu-neigh-flash 520ms ease-out; }
+.uu .uu-drawn { animation: uu-draw-in 380ms cubic-bezier(.19,.78,.26,1) both; }
+@keyframes uu-preview-in {
+  from { transform: translateY(.6rem) scale(.96); opacity: .65; }
+}
+@keyframes uu-neigh-in {
+  from { transform: scale(.8) rotate(-8deg); opacity: .55; }
+  55% { transform: scale(1.08) rotate(3deg); }
+}
+@keyframes uu-neigh-flash {
+  from { box-shadow: inset 0 0 0 3px #d3698e; }
+}
+@keyframes uu-draw-in {
+  from { translate: -.45rem -.8rem; opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uu .uu-card,
+  .uu .uu-card:is(:hover, :focus-visible, .uu-lifted) {
+    transform: none;
+    transition: none;
+  }
+  .uu .uu-preview[open],
+  .uu .uu-drawn,
+  .uu .uu-neigh-new,
+  .uu .uu-neigh-settled { animation: none; }
+}
