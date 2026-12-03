@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <style>
+    .engrave { stroke: #ecd29d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  </style>
+  <rect width="320" height="200" fill="#34465f"/>
+  <path fill="#607e93" d="m0 125 46-69 51 60 59-81 62 81 58-62 44 62v84H0z"/>
+  <path fill="#29415b" d="M0 146q57-32 106-7 57 12 108-3 50-12 106 9v55H0z"/>
+  <path fill="#797584" stroke="#ead7a8" stroke-width="2.6" d="M62 200q11-40 59-61l-6-40 14-36 28-13 28 13 13 27-4 44q28 21 43 66z"/>
+  <path fill="#b4a9a5" stroke="#4a4856" stroke-width="3" d="M119 95q5-41 35-44 26 0 38 25l-8 16-2 24-10 13-47-9z"/>
+  <path fill="#373845" d="M124 89h62l-3 15-29 3-29-6z"/>
+  <path stroke="#4a4856" stroke-width="2" stroke-linecap="round" d="M132 111v6m8-4v8m9-7v8m12-9v9m10-10v7"/>
+  <path fill="#b74c51" stroke="#e8c595" stroke-width="2.2" d="M169 147q28 9 62-3v18q-3 21-30 36-26-16-32-36z"/>
+  <path class="engrave" d="M201 155v25m-11-16h22M80 192l4-80m-11 64h24M84 104l-8-13 9-19 8 20z"/>
+  <path fill="#ddaf76" d="M251 69h24v68h-24zm-9 0V56h10v6h7v-6h8v6h7v-6h9v13z"/>
+  <path fill="#29415b" d="M259 97q4-8 8 0v13h-8z"/>
+</svg>

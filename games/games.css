@@ -2,7 +2,8 @@
 
 .g-shell { margin-top: 18px; }
 .g-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.g-head h3 { margin: 0; font-size: 1.35rem; flex: 1; }
+.g-head h3 { margin: 0; font-size: 1.35rem; flex: 1; display: flex; align-items: center; gap: 8px; }
+.g-head .game-icon { width: 28px; height: 28px; flex: none; }
 .g-code { font-family: 'JetBrains Mono', monospace; background: var(--yellow); border-radius: 99px; padding: 3px 12px; font-size: .85rem; }
 .g-status { font-size: .75rem; font-weight: 700; color: var(--muted); }
 .g-status.online { color: #15803d; }
@@ -93,35 +94,50 @@
 .cn-red { color: #b91c1c; }
 .cn-blue { color: #1d4ed8; }
 .cn-clue { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.cn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+.cn-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
 .cn-card {
-  font: inherit; font-weight: 800; font-size: clamp(.55rem, 2.3vw, .9rem); letter-spacing: .02em;
-  aspect-ratio: 3 / 2; border-radius: 10px; border: 2px solid var(--navy); background: #fefce8; color: var(--navy);
-  cursor: pointer; overflow: hidden; text-overflow: ellipsis; padding: 2px;
+  font: inherit; font-weight: 800; font-size: clamp(.58rem, 2.3vw, .95rem); letter-spacing: .02em;
+  min-width: 0; aspect-ratio: 3 / 2; border-radius: 8px; border: 1px solid #c1a77a;
+  background: linear-gradient(145deg, #fff9dd, #f4e8c4); color: #352a18; box-shadow: 0 3px #a98c5e, 0 5px 8px #31234320;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; padding: 3px; min-height: 44px;
+  transition: transform .18s ease-out, box-shadow .18s ease-out;
 }
-.cn-card:disabled { cursor: default; color: var(--navy); }
-.cn-card:not(:disabled):hover { box-shadow: 2px 2px 0 var(--navy); }
-.cn-card.hint.red { border-color: #ef4444; box-shadow: inset 0 0 0 3px #fecaca; }
-.cn-card.hint.blue { border-color: #3b82f6; box-shadow: inset 0 0 0 3px #bfdbfe; }
-.cn-card.hint.assassin { background: #e5e7eb; border-color: #111827; }
-.cn-card.rev.red { background: #ef4444; color: #fff; }
-.cn-card.rev.blue { background: #3b82f6; color: #fff; }
-.cn-card.rev.neutral { background: #d6d3d1; color: #44403c; }
-.cn-card.rev.assassin { background: #111827; color: #fff; }
+.cn-card span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.12; }
+.cn-card:disabled { cursor: default; }
+.cn-card:not(:disabled):focus-visible { position: relative; z-index: 1; outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cn-card:not(:disabled):hover { position: relative; z-index: 1; transform: translateY(-5px) perspective(400px) rotateX(7deg); box-shadow: 0 6px #a98c5e, 0 9px 10px #31234332; }
+}
+.cn-cover { display: block; width: clamp(14px, 4.2vw, 34px); height: auto; flex: none; }
+.cn-card.hint .cn-cover { width: clamp(10px, 3vw, 23px); }
+.cn-card.hint.red { border-color: #b3434d; box-shadow: inset 0 0 0 2px #e4a6a5, 0 3px #a78b68; color: #7f1d2d; }
+.cn-card.hint.blue { border-color: #3a61ad; box-shadow: inset 0 0 0 2px #a7c5ee, 0 3px #a78b68; color: #1f3f85; }
+.cn-card.hint.assassin { background: #e5e7eb; border-color: #111827; color: #1b1a29; }
+.cn-card.hint.neutral { color: #504937; }
+.cn-card.rev.red { background: linear-gradient(155deg,#af394f,#8a273b); border-color: #882439; box-shadow: 0 3px #65192a; color: #fff5ec; }
+.cn-card.rev.blue { background: linear-gradient(155deg,#3168aa,#254787); border-color: #234080; box-shadow: 0 3px #1a3262; color: #eef9ff; }
+.cn-card.rev.neutral { background: #ded3bd; border-color: #8f836c; box-shadow: 0 3px #8b7f68; color: #443525; }
+.cn-card.rev.assassin { background: #252432; border-color: #181624; box-shadow: 0 3px #171520; color: #fff; }
 
 /* Chess */
-.ch-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: min(100%, 480px); aspect-ratio: 1; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; margin: 8px 0; }
-.ch-sq { border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; position: relative; display: grid; place-items: center; font-size: clamp(1.4rem, 7vw, 2.6rem); line-height: 1; cursor: pointer; }
+.ch-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, 1fr); width: min(100%, 480px); aspect-ratio: 1; border: 6px solid #59412f; border-radius: 8px; overflow: hidden; margin: 8px 0 13px; box-shadow: 0 5px #302319, 0 8px 16px #2d252533; }
+.ch-sq { border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; position: relative; display: grid; place-items: center; cursor: pointer; }
 .ch-sq:disabled { cursor: default; }
-.ch-sq.light { background: #e0e7ff; }
-.ch-sq.dark { background: #818cf8; }
-.ch-sq.last { box-shadow: inset 0 0 0 100px rgba(253, 224, 71, .45); }
-.ch-sq.sel { box-shadow: inset 0 0 0 4px var(--yellow); }
-.ch-sq.check { box-shadow: inset 0 0 0 100px rgba(239, 68, 68, .55); }
-.ch-sq.target { box-shadow: inset 0 0 0 4px #16a34a; }
-.ch-sq i { width: 26%; height: 26%; border-radius: 50%; background: rgba(22, 163, 74, .6); }
-.ch-pc.w { color: #fff; text-shadow: 0 0 2px #000, 0 0 1px #000; }
-.ch-pc.b { color: #111827; }
+.ch-sq.light { background: #e9d4ac; }
+.ch-sq.dark { background: #aa8162; }
+.ch-sq.last { background-image: linear-gradient(#fde04761,#fde04761); }
+.ch-sq.sel { box-shadow: inset 0 0 0 4px #ffdf55; }
+.ch-sq.check { background-image: linear-gradient(#bc1c43a6,#bc1c43a6); }
+.ch-sq.target { box-shadow: inset 0 0 0 4px #145842; }
+.ch-sq:focus-visible { z-index: 2; outline: 2px solid #142d5a; outline-offset: -3px; }
+.ch-sq.ch-moving { z-index: 3; }
+.ch-sq i { width: 26%; height: 26%; border-radius: 50%; background: #145842b3; }
+.ch-pc { width: 79%; height: 79%; pointer-events: none; filter: drop-shadow(0 2px 1px #251c1880); }
+.ch-pc path { stroke-width: 1.25; stroke-linejoin: round; }
+.ch-pc.w path { fill: #fff5dc; stroke: #4f3c30; }
+.ch-pc.b path { fill: #262632; stroke: #191923; }
+.ch-promo .ch-pc { display: block; width: 28px; height: 28px; }
 .ch-player { font-weight: 700; display: flex; gap: 10px; align-items: center; }
 .ch-clock { font-family: 'JetBrains Mono', monospace; background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 0 8px; }
 .ch-clock.run { background: var(--yellow); }

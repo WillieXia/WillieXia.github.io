@@ -2,8 +2,10 @@
 // legal-move list, optional clock display.
 
 import { esc, patch, nameOf, logHtml } from '../lib/ui.js';
+import { animateOnce } from '../lib/motion.js';
+import { pieceArt, PIECE_NAME } from './art.js';
 
-const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const positionByBoard = new WeakMap();
 const FILES = 'abcdefgh';
 
 let selected = null;
@@ -44,6 +46,11 @@ export function render(el, ctx) {
   if (!v) return;
   const me = v.you;
   const board = parseFen(v.fen);
+  const previous = positionByBoard.get(el);
+  const last = v.lastMove;
+  const justMoved = last && previous?.room === room.code && previous.color === me.color &&
+    v.moves.length === previous.ply + 1 && previous.board[last.from] && board[last.to];
+  positionByBoard.set(el, { room: room.code, color: me.color, ply: v.moves.length, board });
   const myTurn = v.status === 'playing' && v.turn === me.color;
   if (!myTurn) { selected = null; promo = null; pending = null; }
   const targets = selected ? v.legal.filter((m) => m.from === selected) : [];
@@ -61,8 +68,8 @@ export function render(el, ctx) {
       const movable = myTurn && mine && v.legal.some((m) => m.from === sq);
       const cls = ['ch-sq', dark ? 'dark' : 'light', selected === sq ? 'sel' : '', isTarget ? 'target' : '',
         v.lastMove && (v.lastMove.from === sq || v.lastMove.to === sq) ? 'last' : '', kingSq === sq ? 'check' : ''].join(' ');
-      squares += `<button class="${cls}" data-sq="${sq}" type="button" ${movable || isTarget ? '' : 'disabled'} aria-label="${sq}${piece ? ` ${piece}` : ''}">
-        ${piece ? `<span class="ch-pc ${piece === piece.toUpperCase() ? 'w' : 'b'}">${GLYPH[piece]}</span>` : ''}${isTarget && !piece ? '<i></i>' : ''}</button>`;
+      squares += `<button class="${cls}" data-sq="${sq}" type="button" ${movable || isTarget ? '' : 'disabled'} aria-label="${sq}${piece ? `, ${piece === piece.toUpperCase() ? 'white' : 'black'} ${PIECE_NAME[piece.toLowerCase()]}` : ''}">
+        ${piece ? pieceArt(piece) : ''}${isTarget && !piece ? '<i></i>' : ''}</button>`;
     }
   }
   const opp = v.players.find((p) => p.color !== me.color);
@@ -82,7 +89,7 @@ export function render(el, ctx) {
     <button class="g-btn" data-act="offerDraw" type="button" ${v.drawOffer ? 'disabled' : ''}>${v.drawOffer === me.color ? 'Draw offered' : 'Offer draw'}</button>
     ${myTurn ? `<button class="g-btn" data-act="claimDraw" type="button" ${v.canClaimDraw ? '' : 'disabled title="Available after threefold repetition or 50 moves without a capture or pawn move"'}>Claim draw</button>` : ''}
     <button class="g-btn ghost" data-act="resign" type="button">Resign</button>` : '';
-  const promoPicker = promo ? `<div class="ch-promo" role="dialog" aria-label="Promote to">${['q', 'r', 'b', 'n'].map((p) => `<button class="g-btn" data-promo="${p}" type="button">${GLYPH[me.color === 'w' ? p.toUpperCase() : p]}</button>`).join('')}
+  const promoPicker = promo ? `<div class="ch-promo" role="dialog" aria-label="Promote to">${['q', 'r', 'b', 'n'].map((p) => `<button class="g-btn" data-promo="${p}" type="button" aria-label="Promote to ${PIECE_NAME[p]}">${pieceArt(me.color === 'w' ? p.toUpperCase() : p)}</button>`).join('')}
     <button class="g-btn ghost" data-promo="" type="button">Cancel</button></div>` : '';
   const claimPicker = pending ? `<div class="ch-promo" role="dialog" aria-label="Move or claim a draw">
     <button class="g-btn" data-pending="move" type="button">Just move</button>
@@ -100,6 +107,30 @@ export function render(el, ctx) {
       ${pairs.length ? `<details class="g-log" open><summary>Moves</summary><ol class="ch-moves">${pairs.join('')}</ol></details>` : ''}
       ${logHtml(v.log)}
     </div>`);
+
+  if (justMoved) {
+    const glide = (from, to) => {
+      const source = el.querySelector(`[data-sq="${from}"]`);
+      const dest = el.querySelector(`[data-sq="${to}"]`);
+      if (!source || !dest) return;
+      const a = source.getBoundingClientRect();
+      const b = dest.getBoundingClientRect();
+      dest.classList.add('ch-moving');
+      const anim = animateOnce(dest.querySelector('.ch-pc'), [
+        { transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(1.12)` },
+        { transform: 'translate(0, 0) scale(1)' },
+      ], 320);
+      if (anim) anim.addEventListener('finish', () => dest.classList.remove('ch-moving'), { once: true });
+      else dest.classList.remove('ch-moving');
+    };
+    glide(last.from, last.to);
+    // Castling also moves the rook; derive its squares from the confirmed king move.
+    if (previous.board[last.from].toLowerCase() === 'k' && last.from[0] === 'e' && ['c', 'g'].includes(last.to[0])) {
+      const kingSide = last.to[0] === 'g';
+      const rank = last.to[1];
+      glide(`${kingSide ? 'h' : 'a'}${rank}`, `${kingSide ? 'f' : 'd'}${rank}`);
+    }
+  }
 
   // The clock display ticks only while a timed game is running.
   clearInterval(clockTimer);

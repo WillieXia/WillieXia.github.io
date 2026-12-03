@@ -6,10 +6,10 @@ import { GameConnection } from './client.js';
 import { esc, patch } from './ui.js';
 
 export const GAMES = {
-  avalon: { name: 'Avalon', emoji: '⚔️', players: '5-10 players', blurb: 'Hidden loyalties. Send knights on quests; evil wins by sabotage or by finding Merlin.' },
-  codenames: { name: 'Codenames', emoji: '🕵️', players: '4+ players', blurb: 'Two spymasters, one-word clues, 25 secret agents. Avoid the assassin.' },
-  chess: { name: 'Chess', emoji: '♟️', players: '2 players', blurb: 'FIDE rules, optional clock, draw offers and claims.' },
-  unicorns: { name: 'Unstable Unicorns', emoji: '🦄', players: '2-8 players', blurb: 'Build a Unicorn army, Neigh your friends, betray everyone.' },
+  avalon: { name: 'Avalon', players: '5-10 players', blurb: 'Hidden loyalties. Send knights on quests; evil wins by sabotage or by finding Merlin.' },
+  codenames: { name: 'Codenames', players: '4+ players', blurb: 'Two spymasters, one-word clues, 25 secret agents. Avoid the assassin.' },
+  chess: { name: 'Chess', players: '2 players', blurb: 'FIDE rules, optional clock, draw offers and claims.' },
+  unicorns: { name: 'Unstable Unicorns', players: '2-8 players', blurb: 'Build a Unicorn army, Neigh your friends, betray everyone.' },
 };
 
 const NAME_KEY = `${STORE}:name`;
@@ -24,6 +24,17 @@ function ensureCss() {
   link.id = 'games-css';
   link.rel = 'stylesheet';
   link.href = new URL('../games.css', import.meta.url).href;
+  document.head.appendChild(link);
+}
+
+const artworkCss = { avalon: '../avalon/art.css', unicorns: '../unicorns/artwork.css' };
+function ensureArtworkCss(game) {
+  const href = artworkCss[game];
+  if (!href || document.getElementById(`game-art-${game}`)) return;
+  const link = document.createElement('link');
+  link.id = `game-art-${game}`;
+  link.rel = 'stylesheet';
+  link.href = new URL(href, import.meta.url).href;
   document.head.appendChild(link);
 }
 
@@ -217,7 +228,7 @@ class Shell {
     const statusText = { online: 'connected', connecting: 'connecting…', reconnecting: 'reconnecting…', offline: 'offline', idle: '' }[this.status];
     this.head.innerHTML = `
       <button class="g-btn ghost" data-shell="exit" type="button">← All games</button>
-      <h3><span aria-hidden="true">${this.meta.emoji}</span> ${esc(this.meta.name)}</h3>
+      <h3><img class="game-icon" src="${new URL(`../../img/games/${this.game}.svg`, import.meta.url).href}" width="28" height="28" alt=""> ${esc(this.meta.name)}</h3>
       ${this.room ? `<span class="g-code" title="Room code">Room <b>${esc(this.room.code)}</b></span>` : ''}
       ${statusText ? `<span class="g-status ${this.status}">${statusText}</span>` : ''}
       ${this.status === 'offline' ? '<button class="g-btn small" data-shell="retry" type="button">Retry</button>' : ''}`;
@@ -303,6 +314,7 @@ class Shell {
       : '<span class="muted">Game over. Waiting for the host to start another…</span>') : isHost ? '<button class="g-btn" data-shell="endgame" type="button">End game</button>' : ''}
       <button class="g-btn ghost" data-shell="leave" type="button">Leave room</button>`;
     if (!this.uiModule) {
+      ensureArtworkCss(this.game);
       const el = this.gameEl;
       const mod = await import(`../${this.game}/ui.js`);
       if (this.gameEl !== el) return; // left while loading

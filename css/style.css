@@ -174,4 +174,18 @@ h2 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
 /* Game picker cards are buttons (the game screens load games/games.css on demand) */
 .play-card { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
 .play-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.game-icon { display: block; width: 48px; height: 48px; }
+.play-card h3 { overflow-wrap: anywhere; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .play-card:hover { transform: translateY(-5px) perspective(500px) rotateX(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-card:hover { transform: none; }
+}
+@media (max-width: 480px) {
+  #games .panel { padding-inline: 16px; }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .play-card { padding: 10px; }
+  .play-card .tag { display: inline-block; padding-inline: 7px; }
+}
 .game-grid[hidden], #game-root[hidden] { display: none; }
