@@ -182,9 +182,26 @@ h2 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) {
   .play-card:hover { transform: none; }
 }
+/* Keep the site navigation out of the way when playing on a small screen. */
+@media (max-width: 640px), (pointer: coarse) and (max-height: 550px) {
+  body:has(#games.active) .nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin: 7px 8px 0;
+    padding: 4px 10px;
+    border-radius: 17px;
+  }
+  body:has(#games.active) .nav nav { display: flex; flex-wrap: wrap; gap: 0; }
+  body:has(#games.active) .nav nav a { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; font-size: .85rem; }
+  body:has(#games.active) main { padding: 9px 8px 32px; }
+  #games .panel { padding: 12px 10px; border-radius: 17px; }
+  #games .panel:has(#game-root:not([hidden])) { padding-inline: 6px; backdrop-filter: none; }
+}
 @media (max-width: 480px) {
-  #games .panel { padding-inline: 16px; }
-  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
   .play-card { padding: 10px; }
   .play-card .tag { display: inline-block; padding-inline: 7px; }
 }

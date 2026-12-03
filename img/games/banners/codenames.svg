@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160">
+  <defs>
+    <linearGradient id="night">
+      <stop stop-color="#243e68"/><stop offset=".5" stop-color="#26334d"/><stop offset="1" stop-color="#553543"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h640v160H0z"/>
+  <path fill="#c5daed" opacity=".09" d="M18 0h55l251 160H191zm549 0h55L449 160H316z"/>
+  <path fill="#202d46" opacity=".75" d="M0 86h33V66h24v24h33V68h30v92H0zm485 74V78h23V62h21v18h32V70h21V48h10v22h20v31h28v59z"/>
+  <g fill="#7896b2" opacity=".5"><path d="M40 83h8v5h-8zm12 18h8v5h-8zm-28 7h8v5h-8zm552-23h8v5h-8zm19 0h8v5h-8zm22 31h8v5h-8z"/></g>
+  <path fill="#a7b8cb" opacity=".2" d="M0 138h640v4H0z"/>
+  <!-- Blue agent: tilted beret and a raised clue card -->
+  <g stroke="#1c283e" stroke-width="4" stroke-linejoin="round">
+    <path fill="#487397" d="M56 164q11-41 48-52l51-6q42 6 64 58z"/>
+    <path fill="#2b496c" d="m104 111 13-12 47 7 8 14-21 44h-19z"/>
+    <path fill="#c79a77" d="M117 56q26-22 51-2l3 20 14 13-12 8-4 14-19 10-23-12-4-18q-12 2-14-9-1-8 9-10z"/>
+    <path fill="#423938" d="M113 72q-14-25 13-37l41 12 7 14-32-2-11 23-9-11z"/>
+    <path fill="#6f9cbc" d="M104 57q-12-11 7-23 16-11 36-10 24 0 34 18l-11 11q-40-2-66 4z"/>
+    <path fill="#6190b1" d="m107 111 18 4 17 31-23-9-7 11-19-29zm57 2 15 5-4 30-10-6-22 6z"/>
+    <path fill="#a9cde4" d="m216 89 27-10 13 35-27 10z"/>
+    <path fill="#c79a77" d="M215 121q-2-12 4-15 5-2 8 6l3 4 9-4q5 1 4 7l-15 14z"/>
+    <path fill="#5583a3" d="m178 148 35-28 19 13-20 31h-34z"/>
+  </g>
+  <path d="m155 74 10-2m-3 9v2m-4 18 8-2" fill="none" stroke="#473733" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="m227 97 12-4m-9 11 8-3" fill="none" stroke="#345d83" stroke-width="3" stroke-linecap="round"/>
+  <!-- Shared clue board -->
+  <g transform="translate(268 51) rotate(-4 52 33)">
+    <rect width="104" height="67" rx="8" fill="#19283e" stroke="#7789a4" stroke-width="3"/>
+    <path fill="#8db6d2" d="M10 10h24v19H10zm30 27h24v19H40z"/>
+    <path fill="#d59591" d="M70 10h24v19H70zM10 37h24v19H10z"/>
+    <path fill="#b6acaa" d="M40 10h24v19H40zm30 27h24v19H70z"/>
+  </g>
+  <!-- Red agent: wide brim, dark lenses, and a sealed envelope -->
+  <g stroke="#28263b" stroke-width="4" stroke-linejoin="round">
+    <path fill="#925768" d="M425 164q12-44 47-52l51 1q43 10 61 51z"/>
+    <path fill="#543b51" d="m483 109 30 2 16 16-13 37h-42z"/>
+    <path fill="#a6715f" d="M472 61q29-17 49 6l-3 19q10-4 12 4 0 10-15 12l-7 12-19 3-19-12-3-12-10-5 11-14z"/>
+    <path fill="#3e333f" d="M512 62q23-4 23 16l-5 11-12-3-6 8-4-22z"/>
+    <path fill="#754a5b" d="M462 55 470 29l25 5 14-11 22 33z"/>
+    <path fill="#c48588" d="m465 47 60-7 6 15-69 7z" stroke="none"/>
+    <path fill="#73485a" d="M443 61q18-11 49-11 36-3 64 5l-3 8q-41 10-110 7z"/>
+    <path fill="#c28286" d="m475 112 21 14 21-15 16 10-14 32-20-15-20 12-14-26z"/>
+    <path fill="#dfb2a1" d="m398 111 43-12 8 29-43 12z"/>
+    <path fill="#925768" d="m470 137-31-12-13 18 30 21h24z"/>
+    <path fill="#a6715f" d="m430 138-16-8q-4-6 3-8l11 1q-2-8 3-9 7 1 9 13z"/>
+  </g>
+  <path fill="#292838" d="m459 76 21-1 3 4 23-5 11 3-11 4-5 10-13 1-7-9-4 1-2 6-12-1z"/>
+  <path d="m474 100 10 2m-83 10 23 6 14-17" fill="none" stroke="#623f46" stroke-width="3" stroke-linecap="round"/>
+</svg>

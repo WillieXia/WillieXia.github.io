@@ -98,14 +98,18 @@ export function render(el, ctx) {
 
   patch(el, `
     <div class="ch">
-      <div class="ch-player">${esc(nameOf(room, opp.id))} (${opp.color === 'w' ? 'White' : 'Black'}) ${clockFor(opp.color)}</div>
-      <div class="ch-board">${squares}</div>
-      <div class="ch-player">${esc(nameOf(room, me.id))} (you, ${me.color === 'w' ? 'White' : 'Black'}) ${clockFor(me.color)}</div>
-      ${promoPicker}${claimPicker}
-      <div class="g-turn">${status}</div>
-      <div class="g-panel">${controls}</div>
-      ${pairs.length ? `<details class="g-log" open><summary>Moves</summary><ol class="ch-moves">${pairs.join('')}</ol></details>` : ''}
-      ${logHtml(v.log)}
+      <div class="ch-table">
+        <div class="ch-player">${esc(nameOf(room, opp.id))} (${opp.color === 'w' ? 'White' : 'Black'}) ${clockFor(opp.color)}</div>
+        <div class="ch-board">${squares}</div>
+        <div class="ch-player">${esc(nameOf(room, me.id))} (you, ${me.color === 'w' ? 'White' : 'Black'}) ${clockFor(me.color)}</div>
+      </div>
+      <div class="ch-controls">
+        <div class="g-turn">${status}</div>
+        ${promoPicker}${claimPicker}
+        <div class="g-panel">${controls}</div>
+        ${pairs.length ? `<details class="g-log" open><summary>Moves</summary><ol class="ch-moves">${pairs.join('')}</ol></details>` : ''}
+        ${logHtml(v.log)}
+      </div>
     </div>`);
 
   if (justMoved) {

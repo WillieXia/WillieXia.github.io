@@ -92,9 +92,15 @@
   white-space: nowrap;
 }
 
-@media (max-width: 470px) {
-  .av .av-role { grid-template-columns: minmax(0, 1fr); }
-  .av .av-portrait { max-width: 20rem; margin-inline: auto; }
+@media (max-width: 640px), (pointer: coarse) and (max-height: 550px) {
+  .av .av-role { grid-template-columns: minmax(0, clamp(77px, 25vw, 170px)) minmax(0, 1fr); gap: 6px; }
+  .av .av-role-hidden { grid-template-columns: minmax(0, 1fr); }
+  .av .av-role-copy { font-size: .86rem; line-height: 1.4; }
+  .av .av-role-head { gap: 2px 8px; }
+  .av .av-role .g-btn { margin-inline-start: 0; }
+  .av .av-board { margin-top: 10px; gap: 7px; }
+  .av .av-quest small { font-size: .69rem; }
+  .av .av-players { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .av .av-role:not(.av-role-hidden) { transition: transform .18s ease-out, box-shadow .18s ease-out; }

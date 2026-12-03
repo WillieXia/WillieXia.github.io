@@ -12,14 +12,38 @@ show(location.hash.slice(1) || 'about');
 
 // Games: each game's code is loaded only when its card is opened.
 const grid = document.querySelector('.game-grid');
+const gameIntro = document.querySelector('.game-intro');
 const gameRoot = document.getElementById('game-root');
+let closeGame = null;
+let openingGame = 0;
+
+function showPicker(focusGame) {
+  openingGame++;
+  closeGame?.close();
+  closeGame = null;
+  grid.hidden = false;
+  gameIntro.hidden = false;
+  if (focusGame) grid.querySelector(`[data-game="${focusGame}"]`)?.focus({ preventScroll: true });
+}
 
 function openGame(game, joinCode) {
+  const request = ++openingGame;
   import('../games/lib/shell.js').then((m) => {
+    if (request !== openingGame || !document.getElementById('games').classList.contains('active')) return;
     grid.hidden = true;
-    m.openGame(game, gameRoot, { joinCode, onExit: () => { grid.hidden = false; } });
-  }).catch(() => { grid.hidden = false; });
+    gameIntro.hidden = true;
+    closeGame = m.openGame(game, gameRoot, { joinCode, onExit: () => showPicker(game) });
+    gameRoot.querySelector('h3')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }).catch(() => { if (request === openingGame) showPicker(game); });
 }
+
+window.addEventListener('hashchange', () => {
+  if (!document.getElementById('games').classList.contains('active')) {
+    openingGame++;
+    if (closeGame?.pause()) showPicker();
+  }
+});
 
 grid?.addEventListener('click', (e) => {
   const card = e.target.closest('[data-game]');
@@ -33,9 +57,10 @@ function hasSavedSeat() {
 
 // Invite links look like ?game=avalon&room=ABCDE#games
 const params = new URLSearchParams(location.search);
-if (grid && params.get('game') && document.querySelector(`[data-game="${params.get('game')}"]`)) {
+const inviteGame = params.get('game');
+if (grid && [...grid.querySelectorAll('[data-game]')].some((card) => card.dataset.game === inviteGame)) {
   show('games');
-  openGame(params.get('game'), (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5));
+  openGame(inviteGame, (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5));
 } else if (grid && location.hash === '#games' && hasSavedSeat()) {
   // After a reload, drop straight back into a room we still hold a seat in.
   import('../games/config.js').then(({ serverUrl, sessionKey }) => {
