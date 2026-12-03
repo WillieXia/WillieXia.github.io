@@ -180,11 +180,14 @@
     <section id="games" class="tab">
       <div class="glass panel">
         <h2>Games</h2>
+        <p class="muted">Host a room and share the code, or join a friend's room. Everyone plays in their own browser.</p>
         <div class="game-grid">
-          <div class="card"><span class="emoji">⚔️</span><h3>Avalon</h3><span class="tag">coming soon</span></div>
-          <div class="card"><span class="emoji">🕵️</span><h3>Codenames</h3><span class="tag">coming soon</span></div>
-          <div class="card"><span class="emoji">♟️</span><h3>Chess</h3><span class="tag">coming soon</span></div>
+          <button class="card play-card" type="button" data-game="avalon"><span class="emoji">⚔️</span><h3>Avalon</h3><span class="tag">5-10 players</span></button>
+          <button class="card play-card" type="button" data-game="codenames"><span class="emoji">🕵️</span><h3>Codenames</h3><span class="tag">4+ players</span></button>
+          <button class="card play-card" type="button" data-game="chess"><span class="emoji">♟️</span><h3>Chess</h3><span class="tag">2 players</span></button>
+          <button class="card play-card" type="button" data-game="unicorns"><span class="emoji">🦄</span><h3>Unstable Unicorns</h3><span class="tag">2-8 players</span></button>
         </div>
+        <div id="game-root" hidden></div>
       </div>
     </section>
   </main>

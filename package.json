@@ -1,0 +1,10 @@
+{
+  "name": "williexia-site",
+  "private": true,
+  "type": "module",
+  "description": "Static site plus the games server tests. GitHub Pages serves the files as-is; nothing here is built.",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "e2e": "node test/e2e/run.mjs"
+  }
+}
