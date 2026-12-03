@@ -1,6 +1,44 @@
 /* Unstable Unicorns card illustrations and interaction; scoped to this game. */
+.uu, .uu .uu-board { min-width: 0; }
 .uu .uu-row { gap: .55rem; }
 .uu .uu-hand { gap: .8rem; padding-block: .45rem; }
+.uu .uu-shortcuts, .uu .uu-rail-hint { display: none; }
+.uu .uu-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.uu .uu-hand-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .65rem; margin-top: 1rem; }
+.uu .uu-hand-head .uu-hand-title { margin: 0; }
+.uu .uu-decision { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }
+.uu .g-btn { min-width: 44px; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+.uu :is(.g-btn, summary, h4[tabindex], .uu-preview-content):focus-visible { outline: 2px solid #315caf; outline-offset: 2px; }
+.uu .uu-player > summary {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: .6rem minmax(0, 1fr);
+  gap: .55rem;
+  align-items: center;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.uu .uu-player > summary::-webkit-details-marker { display: none; }
+.uu .uu-player > summary::before {
+  content: '';
+  justify-self: start;
+  width: .42rem;
+  height: .42rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.uu .uu-player[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+.uu .uu-phead { overflow-wrap: anywhere; }
+.uu .uu-visible-hand { margin-top: .6rem; font-size: .8rem; }
+.uu .g-log > summary { min-height: 44px; align-content: center; touch-action: manipulation; }
 
 .uu .t-baby      { --uu-face: #f5eeff; --uu-rim: #7662a5; }
 .uu .t-basic     { --uu-face: #edf8f3; --uu-rim: #537a71; }
@@ -58,8 +96,12 @@
 .uu .uu-art .k-cloud { fill: #ffffffad; }
 .uu .uu-art .grain { opacity: .5; }
 
-.uu .uu-name { margin-top: .14rem; }
+.uu .uu-name { margin-top: .14rem; overflow-wrap: anywhere; }
 .uu .uu-type { color: #51476a; }
+.uu .uu-card-flags { display: flex; flex-wrap: wrap; gap: .2rem; }
+.uu .uu-card-flags span { border-radius: .3rem; font-size: .7rem; font-weight: 800; padding: .12rem .3rem; }
+.uu .uu-playable { background: #dce9ff; color: #193e87; }
+.uu .uu-new, .uu .uu-picked { background: #fff0ad; color: #5b4307; }
 .uu .uu-card .uu-text { font-size: .68rem; }
 .uu .uu-count, .uu .uu-hand-count { display: inline-flex; align-items: center; gap: .2rem; }
 .uu .uu-icon { width: 1.12em; height: 1.12em; }
@@ -68,26 +110,115 @@
   box-sizing: border-box;
   width: min(23rem, calc(100% - 1.5rem));
   max-height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
   margin: auto;
   padding: 0;
+  overflow: hidden;
   border: 1px solid #7662a5;
   border-radius: 1.15rem;
   background: #f5eeff;
   color: #302646;
   box-shadow: 0 .4rem #7662a5, 0 1rem 3rem #24193c4f;
-  overscroll-behavior: contain;
 }
-.uu .uu-preview[open] { animation: uu-preview-in 180ms ease-out both; }
+.uu .uu-preview[open] { display: flex; flex-direction: column; animation: uu-preview-in 180ms ease-out both; }
 .uu .uu-preview::backdrop { background: #25193e79; }
-.uu .uu-preview-body { padding: .65rem; background: var(--uu-face); }
+.uu .uu-preview-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: .65rem;
+  background: var(--uu-face);
+}
+.uu .uu-preview-heading { padding: 0 .35rem; overflow-wrap: anywhere; }
+.uu .uu-preview-content { min-width: 0; overflow: auto; overscroll-behavior: contain; padding: .35rem; }
+.uu .uu-preview-content:focus-visible { outline-offset: -2px; }
 .uu .uu-preview-body .uu-art svg { border-radius: .7rem; }
-.uu .uu-preview-copy { padding: .6rem .35rem .25rem; }
+.uu .uu-preview-copy { padding-block: .55rem .25rem; }
 .uu .uu-preview .uu-type { font-weight: 800; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; }
-.uu .uu-preview h3 { margin: .15rem 0 .35rem; line-height: 1.2; }
+.uu .uu-preview h3 { margin: .12rem 0 .35rem; line-height: 1.2; }
 .uu .uu-preview p { margin: 0 0 .5rem; line-height: 1.4; }
 .uu .uu-preview .uu-note { font-size: .85rem; }
-.uu .uu-preview-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; padding: .3rem; }
-.uu .uu-preview-actions .g-btn { min-height: 2.75rem; }
+.uu .uu-preview-actions { display: flex; justify-content: flex-end; gap: .45rem; padding: .5rem .3rem .3rem; border-top: 1px solid var(--uu-rim); }
+
+/* Keep this query aligned with COMPACT in ui.js (initial Stable state). */
+@media (max-width: 640px), (orientation: landscape) and (max-height: 480px), (pointer: coarse) and (max-height: 550px) {
+  .uu .uu-shortcuts {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    gap: .4rem;
+    padding: .25rem 0;
+    background: #f8fbff;
+  }
+  .uu .uu-shortcuts .g-btn { flex: 1 1 0; min-width: 0; padding: .25rem; }
+  .uu :is(.uu-action-title, .uu-hand-title, .g-btn, summary, .uu-card) { scroll-margin-block: 3.6rem .4rem; }
+  .uu .uu-board .g-turn { margin-top: .35rem; padding: .35rem .55rem; font-size: .85rem; }
+  .uu .uu-board .uu-action-title { margin: .65rem 0 .25rem; }
+  .uu .uu-board .g-panel { margin-top: .2rem; }
+  .uu .g-panel .g-btn { padding: .45rem .65rem; }
+  .uu .uu-decision .g-btn { flex: 1 1 7rem; }
+  .uu .uu-rail-hint { display: block; margin: 0; font-size: .78rem; color: #51476a; }
+  .uu .uu-hand-head { margin-top: .8rem; }
+  .uu .uu-hand-head .g-btn { padding: .3rem .6rem; }
+  .uu .uu-rail {
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: .35rem .3rem .55rem;
+    margin-top: .15rem;
+    scroll-padding-inline: .3rem;
+  }
+  .uu .uu-rail > .uu-card {
+    flex: 0 0 7.3rem;
+    min-width: 0;
+    font-size: .84rem;
+    padding: .4rem;
+  }
+  .uu .uu-hand > .uu-card { flex-basis: min(52%, 9.25rem); font-size: .94rem; }
+  .uu .uu-card .uu-type, .uu .uu-card .uu-note { font-size: .73rem; }
+  .uu .uu-hand .uu-text, .uu .uu-hand .uu-note, .uu .uu-chain .uu-text { display: none; }
+  .uu .uu-choices > .uu-card { flex-basis: min(76%, 11.5rem); }
+  .uu .uu-choices .uu-card .uu-text { font-size: .82rem; }
+  .uu .uu-chain { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; margin: .3rem 0 .5rem; padding: .4rem; font-size: .84rem; }
+  .uu .uu-chain > span:first-child { flex: 0 0 5.5rem; overflow-wrap: anywhere; }
+  .uu .uu-chain > .uu-card { flex: 0 0 7rem; font-size: .84rem; }
+  .uu .uu-chain > .uu-neigh { flex: 0 0 auto; max-width: 10rem; overflow-wrap: anywhere; }
+  .uu .uu-card:is(:hover, :focus-visible, .uu-lifted), .uu .g-btn:hover:not(:disabled) { transform: none; }
+}
+
+@media (max-width: 640px), (orientation: landscape) and (max-height: 480px), (pointer: coarse) {
+  .uu .uu-preview {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 42rem);
+    max-width: 100%;
+    max-height: calc(100vh - .65rem);
+    max-height: calc(100dvh - .65rem - env(safe-area-inset-top, 0px));
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -.5rem 2rem #24193c4f;
+  }
+  .uu .uu-preview-body {
+    padding-bottom: max(.55rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(.55rem, env(safe-area-inset-left, 0px));
+    padding-right: max(.55rem, env(safe-area-inset-right, 0px));
+  }
+  .uu .uu-preview-content .uu-art { max-width: 16rem; margin-inline: auto; }
+  .uu .uu-preview-actions .g-btn { flex: 1 1 0; padding: .45rem .55rem; }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .uu .uu-preview-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: .65rem;
+    align-items: start;
+  }
+  .uu .uu-preview-copy { padding-block: 0; }
+}
 
 .uu .uu-neigh {
   display: inline-flex;

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160">
+  <defs>
+    <linearGradient id="wall" x2="0%" y2="100%">
+      <stop stop-color="#513b34"/><stop offset="1" stop-color="#95705a"/>
+    </linearGradient>
+    <pattern id="checks" width="96" height="64" patternUnits="userSpaceOnUse">
+      <rect width="96" height="64" fill="#b88b68"/>
+      <path fill="#785344" d="M0 0h48v32H0zm48 32h48v32H48z"/>
+    </pattern>
+    <clipPath id="board"><path d="M107 87h426l107 73H0z"/></clipPath>
+  </defs>
+  <path fill="url(#wall)" d="M0 0h640v160H0z"/>
+  <path fill="#d4a477" opacity=".24" d="M86 84V59a61 61 0 0 1 122 0v25zm173 0V59a61 61 0 0 1 122 0v25zm173 0V59a61 61 0 0 1 122 0v25z"/>
+  <path fill="none" stroke="#d4a477" stroke-width="3" opacity=".36" d="M74 85V59a73 73 0 0 1 73-73m73 99V59a73 73 0 0 0-73-73m100 99V59a73 73 0 0 1 146 0v26m27 0V59a73 73 0 0 1 146 0v26"/>
+  <path fill="#694a3d" d="M0 79h640v81H0z"/>
+  <g clip-path="url(#board)">
+    <path fill="#b88b68" d="M0 87h640v73H0z"/>
+    <path fill="url(#checks)" transform="translate(0 85) scale(1 .58)" d="M0 0h640v130H0z"/>
+    <path fill="#633e36" opacity=".18" d="M0 87h640v29H0z"/>
+  </g>
+  <g fill="#50372e" opacity=".48">
+    <ellipse cx="173" cy="147" rx="87" ry="10"/><ellipse cx="478" cy="144" rx="80" ry="10"/><ellipse cx="322" cy="122" rx="37" ry="5"/>
+  </g>
+  <!-- The ivory knight leans into the middle of the board. -->
+  <g transform="translate(340 0) scale(-1 1)">
+    <g stroke="#634639" stroke-width="4" stroke-linejoin="round">
+      <path fill="#dab688" d="M122 126q14-12 18-24-18 9-31 2l-8-12q-4-7 2-13l25-21-1-25 20 10q15-15 37-12 46 6 54 60l-2 39z"/>
+      <path fill="#f1d5ab" d="M119 127q28-17 44-46l-20 18q-18 16-38 7l-10-14q-4-6 2-11l29-25 1-23 18 13q27-12 43 9 16 20 10 71z"/>
+      <path fill="#e8c396" d="M112 126h115l13 10v11H101v-11z"/>
+      <path fill="#c39a73" d="M102 139h137v8H102z"/>
+    </g>
+    <path d="M145 71q6-5 13-1m-7 2v4m-40 13 3-1m68 8q0 17-12 27" fill="none" stroke="#65483b" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M186 40q36 11 41 51m-17-22 12-4m-7 18 12-3m-10 19 12-2" fill="none" stroke="#9d765b" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- A small pawn watches the standoff. -->
+  <g fill="#ceaa86" stroke="#775541" stroke-width="3">
+    <path d="M313 93h18q-2 13 12 20l3 7h-48l3-7q14-7 12-20z"/>
+    <circle cx="322" cy="85" r="12"/>
+  </g>
+  <!-- The dark rook stands its ground. -->
+  <g stroke="#392c2e" stroke-width="4" stroke-linejoin="round">
+    <path fill="#705053" d="M427 60h101l-16 19q-8 26 17 48H415q24-22 18-48z"/>
+    <path fill="#94686a" d="M413 37h20v12h18V35h22v14h17V35h22v14h15V37h17v24l-15 14H428l-15-14z"/>
+    <path fill="#815b5d" d="M420 123h105l15 11v10H406v-10z"/>
+    <path fill="#5e4549" d="M407 135h132v9H407z"/>
+  </g>
+  <path d="M420 60h113m-26 22q-2 22 10 34" fill="none" stroke="#b6897e" stroke-width="3" stroke-linecap="round"/>
+  <path d="m441 88 11 3m10 1 12-3m-27 6v4m20-3v4m-23 9q9 4 18 0" fill="none" stroke="#f1cfaa" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

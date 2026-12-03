@@ -4,6 +4,23 @@
 .g-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .g-head h3 { margin: 0; font-size: 1.35rem; flex: 1; display: flex; align-items: center; gap: 8px; }
 .g-head .game-icon { width: 28px; height: 28px; flex: none; }
+.g-head-row { flex: 1 1 100%; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.g-head-row .g-btn { color: #27427f; }
+.g-banner { flex: 1 1 100%; min-width: 0; position: relative; display: grid; align-items: center; isolation: isolate; overflow: hidden; border-radius: 16px; color: #fff; background: #263850; min-height: clamp(90px, 19vw, 158px); }
+.g-banner::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #182640ed, #182640b8 30%, #18264000 72%); pointer-events: none; }
+.g-banner-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.g-banner h3 { margin: 0; padding: 10px 14px; font-size: clamp(1.24rem, 4.5vw, 2.4rem); line-height: 1.04; letter-spacing: -.035em; max-width: 65%; text-shadow: 0 2px 3px #101424a8; }
+.g-banner h3 .game-icon { display: none; }
+.g-guide { width: min(29rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 14px; border: 1px solid #aabbdf; border-radius: 18px; color: var(--navy); box-shadow: 0 12px 28px #10265952; }
+.g-guide::backdrop { background: #151f37a6; }
+.g-guide-top, .g-guide-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.g-guide-top { justify-content: space-between; }
+.g-guide-label, .g-guide-count { font-size: .78rem; font-weight: 750; color: var(--muted); }
+.g-guide-count { margin: 7px 0 1px; }
+.g-guide h4 { font-size: 1.35rem; line-height: 1.2; margin: 5px 0 9px; }
+.g-guide-copy { margin: 0 0 14px; }
+.g-guide-actions { justify-content: end; }
+.g-guide .g-btn { min-height: 44px; }
 .g-code { font-family: 'JetBrains Mono', monospace; background: var(--yellow); border-radius: 99px; padding: 3px 12px; font-size: .85rem; }
 .g-status { font-size: .75rem; font-weight: 700; color: var(--muted); }
 .g-status.online { color: #15803d; }
@@ -27,6 +44,7 @@
   font: inherit; padding: 9px 14px; border-radius: 14px; border: 2px solid var(--navy); background: #fff; color: var(--navy);
 }
 .g-entry-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.g-entry-modes > .g-btn { flex: 1 1 8rem; }
 .g-codein { width: 9em; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .2em; }
 .g-or { font-size: .8rem; color: var(--muted); }
 .g-rejoin, .g-warn { background: #fef9c3; border: 2px solid var(--navy); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
@@ -170,9 +188,65 @@
 .uu-chain { margin-top: 12px; padding: 10px; border-radius: 16px; border: 3px dashed #ef4444; background: #fff; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .uu-neigh { font-weight: 800; color: #b91c1c; }
 
+@media (max-width: 640px), (pointer: coarse) and (max-height: 550px) {
+  .g-shell { margin-top: 0; overflow-wrap: anywhere; }
+  .g-shell :is(.g-head, .g-body, .g-game, .g-lobby, .g-entry, .g-entry label) { min-width: 0; }
+  .g-head { gap: 0 8px; margin-bottom: 8px; }
+  .g-head h3 { order: -1; flex: 1 1 100%; font-size: 1.18rem; padding: 4px 2px; }
+  .g-head .game-icon { width: 25px; height: 25px; }
+  .g-head-row [data-shell="exit"], .g-head-row [data-shell="help"] { padding-inline: 7px; }
+  .g-head .g-banner { margin-block: 4px 6px; min-height: clamp(89px, 24vw, 120px); }
+  .g-head .g-banner h3 { padding: 8px 11px; font-size: clamp(1.24rem, 4.7vw, 1.65rem); }
+  .g-btn, .g-btn.small { min-height: 44px; padding: 7px 12px; max-width: 100%; }
+  .g-x { min-width: 44px; min-height: 44px; }
+  .g-btn:focus-visible, .g-x:focus-visible, .av-player:focus-visible, .g-log summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .g-entry input, .cn-clue input, .cn-clue select, .g-opt select { min-height: 44px; min-width: 0; max-width: 100%; font-size: 1rem; }
+  .g-entry input[name="code"] { flex: 1 1 6rem; width: auto; }
+  .g-entry [data-shell="join"] { flex: 0 0 auto; min-width: 66px; }
+  .g-opt { display: flex; align-items: center; min-height: 44px; gap: 6px; flex-wrap: wrap; }
+  .g-opt input { margin-inline: 4px 2px; accent-color: var(--blue); }
+  .g-bigcode { gap: 7px 9px; }
+  .g-bigcode b { padding-inline: 9px; font-size: 1.5rem; }
+  .g-seats li { flex-wrap: wrap; }
+  .g-seats .dot, .ch-clock { flex: none; }
+  .g-turn { margin-top: 8px; padding: 8px 10px; }
+  .g-log summary { min-height: 44px; align-content: center; }
+
+  .av .av-player { min-height: 44px; min-width: min(7rem, 100%); max-width: 100%; }
+  .av-players li { min-width: 0; }
+
+  .cn-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cn-team { padding: 6px 7px; }
+  .cn-team ul { padding-left: 14px; }
+  .cn-score { gap: 3px 10px; font-size: .87rem; }
+  .cn-score > .muted { flex-basis: 100%; }
+  .cn-grid { gap: 4px; margin-top: 10px; }
+  .cn-card { min-height: clamp(47px, 14vw, 64px); padding: 2px; letter-spacing: 0; font-size: clamp(.65rem, 2.6vw, .82rem); }
+  .cn-clue input { flex: 1 1 7rem; width: 0; }
+  .cn-clue select { flex: 0 0 auto; padding-inline: 6px; }
+  .cn-clue .g-btn { flex: 1 0 100%; }
+
+  .ch-board { border-width: 3px; }
+  .ch-promo { flex-wrap: wrap; }
+  .ch-promo [data-promo]:not([data-promo=""]) { min-width: 44px; padding-inline: 6px; }
+  .ch-player { gap: 4px 8px; flex-wrap: wrap; }
+}
 @media (max-width: 560px) {
-  .cn-setup { grid-template-columns: 1fr; }
   .uu-card { width: 96px; }
   .uu-hand .uu-card { width: 46%; }
-  .av-quest { width: 44px; height: 44px; }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 480px) {
+  .ch { display: grid; grid-template-columns: minmax(0, min(68svh, 430px)) minmax(0, 1fr); align-items: start; gap: 14px; }
+  .ch-board { width: 100%; }
+  .ch-controls .g-turn { margin-top: 0; }
+  .cn-round {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 12px;
+  }
+  .cn-round-info, .cn-round-actions { grid-column: 2; }
+  .cn-round-actions { margin-top: 0; }
+  .cn-grid { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
+  .cn-card { aspect-ratio: auto; min-height: clamp(38px, 12svh, 54px); }
 }

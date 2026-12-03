@@ -47,22 +47,45 @@ async function player(name, viewport = { width: 1100, height: 900 }, preferences
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { throw new Error(`${name}: page error ${e.message}`); });
   await page.goto(`${base}?server=${encodeURIComponent(wsUrl)}#games`);
-  return { name, page, ctx };
+  return { name, page, ctx, touch: preferences.hasTouch };
+}
+
+const NARROW = { width: 320, height: 568 };
+const PHONE = { width: 390, height: 844 };
+const LANDSCAPE = { width: 740, height: 360 };
+const TOUCH = { hasTouch: true, isMobile: true };
+const press = (p, selector) => p.touch ? p.page.tap(selector) : p.page.click(selector);
+
+async function fitsScreen(p) {
+  assert.ok(await p.page.evaluate(() => {
+    const b = document.querySelector('.g-shell').getBoundingClientRect();
+    return document.documentElement.scrollWidth <= innerWidth && b.left >= 0 && b.right <= innerWidth;
+  }), `${p.name}: screen fits without horizontal page scrolling`);
+}
+async function hasTouchTarget(p, selector, size = 44) {
+  const box = await p.page.locator(selector).first().boundingBox();
+  assert.ok(box && box.width >= size - .5 && box.height >= size - .5, `${selector}: at least ${size}px in both directions (${JSON.stringify(box)})`);
 }
 
 async function host(game, p) {
-  await p.page.click(`[data-game="${game}"]`);
+  await press(p, `[data-game="${game}"]`);
   await p.page.fill('.g-entry [name=name]', p.name);
-  await p.page.click('[data-shell="host"]');
+  if (p.touch) {
+    await fitsScreen(p);
+    await hasTouchTarget(p, '[data-shell="host"]');
+    assert.ok(await p.page.locator('.g-entry [name=name]').evaluate((input) => parseFloat(getComputedStyle(input).fontSize) >= 16));
+  }
+  await press(p, '[data-shell="host"]');
   const code = (await p.page.textContent('.g-bigcode b', { timeout: 5000 })).trim();
   assert.match(code, /^[A-Z]{5}$/);
   return code;
 }
 async function join(game, p, code) {
-  await p.page.click(`[data-game="${game}"]`);
+  await press(p, `[data-game="${game}"]`);
   await p.page.fill('.g-entry [name=name]', p.name);
   await p.page.fill('.g-entry [name=code]', code);
-  await p.page.click('[data-shell="join"]');
+  if (p.touch) await hasTouchTarget(p, '[data-shell="join"]');
+  await press(p, '[data-shell="join"]');
   await p.page.waitForSelector('.g-lobby', { timeout: 5000 });
 }
 async function table(game, names, viewports = [], preferences = []) {
@@ -73,7 +96,7 @@ async function table(game, names, viewports = [], preferences = []) {
   await ps[0].page.waitForFunction((n) => document.querySelectorAll('.g-seats li').length === n, names.length);
   return { ps, code };
 }
-const start = async (p) => { await p.page.click('[data-shell="start"]'); await p.page.waitForSelector('.g-game > *', { timeout: 5000 }); };
+const start = async (p) => { await press(p, '[data-shell="start"]'); await p.page.waitForSelector('.g-game > *', { timeout: 5000 }); };
 const over = (p) => p.page.evaluate(() => !!document.querySelector('.g-result'));
 const settle = () => new Promise((r) => setTimeout(r, 60));
 
@@ -118,10 +141,55 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
   results.push('idle: no game code or sockets until opened; bad code reported; exit closes the socket');
 }
 
-// ------------------------------------------------------------ 1. Chess
+// ------------------------------------------------------------ 1. Offline practice, banners and guides
+
+for (const [game, board] of [['avalon', '.av-quests'], ['codenames', '.cn-grid'], ['chess', '.ch-board'], ['unicorns', '.uu-hand']]) {
+  const p = await player(`Practice ${game}`, NARROW, TOUCH);
+  await p.page.goto(`${base}?server=invalid#games`);
+  await press(p, `[data-game="${game}"]`);
+  await p.page.waitForSelector('.g-banner-art');
+  await fitsScreen(p);
+  assert.ok(!(await p.page.locator('.game-intro').isVisible()), 'the picker intro is gone inside a game');
+  assert.ok(await p.page.locator('.g-banner-art').evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
+  await shot(p, `${game}-mobile-entry`);
+  await hasTouchTarget(p, '[data-shell="help"]');
+  await press(p, '[data-shell="help"]');
+  await p.page.getByText('Step 1 of 4').waitFor();
+  await press(p, '[data-shell="help-next"]');
+  await p.page.getByText('Step 2 of 4').waitFor();
+  await press(p, '[data-shell="help-prev"]');
+  await p.page.getByText('Step 1 of 4').waitFor();
+  await p.page.keyboard.press('Escape');
+  assert.ok(!(await p.page.locator('.g-guide').isVisible()));
+  await press(p, '[data-shell="practice"]');
+  await p.page.waitForSelector(board);
+  await fitsScreen(p);
+  assert.ok(!(await p.page.locator('.g-banner').isVisible()), 'banner does not consume space while playing');
+  assert.equal(await p.page.evaluate(() => window.__open), 0, 'practice does not connect to a server');
+  const modules = await p.page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname));
+  for (const other of ['avalon', 'codenames', 'chess', 'unicorns'].filter((key) => key !== game)) {
+    assert.ok(!modules.includes(`/games/${other}/engine.js`), `practice did not load ${other}'s engine`);
+  }
+  if (game === 'chess') {
+    await press(p, '[data-sq="e2"]');
+    await press(p, '[data-sq="e4"]');
+    await p.page.waitForFunction(() => /^e4\s+.+/.test(document.querySelector('.ch-moves li')?.textContent ?? ''));
+    await press(p, '[data-shell="practice-end"]');
+    await p.page.waitForSelector('.g-banner-art');
+  } else {
+    await p.page.evaluate(() => { location.hash = '#about'; });
+    await p.page.waitForFunction(() => document.querySelector('#game-root').hidden);
+    await p.page.evaluate(() => { location.hash = '#games'; });
+    await p.page.waitForSelector('.game-intro');
+  }
+  await p.ctx.close();
+}
+results.push('each game has a phone-sized banner and walkthrough, and can start practice with no game server');
+
+// ------------------------------------------------------------ 2. Chess
 
 {
-  const { ps } = await table('chess', ['Wanda', 'Boris'], [undefined, { width: 390, height: 844 }], [undefined, { reducedMotion: 'reduce' }]);
+  const { ps } = await table('chess', ['Wanda', 'Boris'], [undefined, NARROW], [undefined, { ...TOUCH, reducedMotion: 'reduce' }]);
   await shot(ps[0], 'lobby');
   const [w, b] = ps;
   await w.page.selectOption('[data-option="hostColor"]', 'w');
@@ -136,11 +204,22 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
   await extra.ctx.close();
   await start(w);
   await b.page.waitForSelector('.ch-board');
+  await fitsScreen(b);
+  assert.ok((await b.page.locator('.ch-board').boundingBox()).width >= 280, 'board uses most of a 320px screen');
+  await hasTouchTarget(b, '[data-act="resign"]');
+  await b.page.setViewportSize(LANDSCAPE);
+  await fitsScreen(b);
+  assert.ok(await b.page.evaluate(() => {
+    const board = document.querySelector('.ch-board').getBoundingClientRect();
+    const controls = document.querySelector('.ch-controls').getBoundingClientRect();
+    return Math.abs(board.width - board.height) < 1 && board.right <= controls.left;
+  }), 'landscape puts controls next to a square board');
+  await b.page.setViewportSize(NARROW);
   assert.equal(await b.page.isDisabled('[data-sq="e7"]'), true, "black cannot move on white's turn");
   const move = async (p, from, to) => {
-    await p.page.click(`[data-sq="${from}"]`);
+    await press(p, `[data-sq="${from}"]`);
     assert.equal(await p.page.isDisabled(`[data-sq="${from === 'e2' ? 'e5' : 'a5'}"]`), true, 'non-target squares are disabled');
-    await p.page.click(`[data-sq="${to}"]`);
+    await press(p, `[data-sq="${to}"]`);
     await p.page.waitForFunction((sq) => document.querySelector(`[data-sq="${sq}"]`)?.classList.contains('last'), to);
   };
   await shot(b, 'chess-phone-start');
@@ -167,10 +246,21 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
 // ------------------------------------------------------------ 2. Codenames (+ reconnect)
 
 {
-  const { ps } = await table('codenames', ['RedSpy', 'BlueSpy', 'RedOp', 'BlueOp']);
+  const { ps } = await table('codenames', ['RedSpy', 'BlueSpy', 'RedOp', 'BlueOp'], [NARROW, undefined, PHONE], [TOUCH, undefined, TOUCH]);
   await start(ps[0]);
-  await ps[0].page.click('[data-act="begin"]');
+  await press(ps[0], '[data-act="begin"]');
   for (const p of ps) await p.page.waitForSelector('.cn-grid');
+  await fitsScreen(ps[0]);
+  await fitsScreen(ps[2]);
+  assert.equal(await ps[0].page.locator('.cn-card').count(), 25);
+  await hasTouchTarget(ps[2], '.cn-card');
+  await ps[2].page.setViewportSize(LANDSCAPE);
+  await fitsScreen(ps[2]);
+  assert.ok(await ps[2].page.evaluate(() =>
+    document.querySelector('.cn-grid').getBoundingClientRect().right <= document.querySelector('.cn-round-info').getBoundingClientRect().left
+  ), 'landscape keeps the clue beside the grid');
+  await ps[2].page.setViewportSize(PHONE);
+  await shot(ps[2], 'codenames-phone');
   assert.ok(await ps[0].page.$('.cn-card.hint svg.cn-cover'), 'spymaster sees the key as illustrated symbols');
   await shot(ps[0], 'codenames-spymaster');
   await shot(ps[2], 'codenames-operative');
@@ -197,7 +287,7 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
 // ------------------------------------------------------------ 3. Avalon
 
 {
-  const { ps } = await table('avalon', ['Arthur', 'Bedivere', 'Cai', 'Dagonet', 'Elaine']);
+  const { ps } = await table('avalon', ['Arthur', 'Bedivere', 'Cai', 'Dagonet', 'Elaine'], [NARROW], [TOUCH]);
   await ps[0].page.check('[data-option="lady"]');
   await start(ps[0]);
   for (const p of ps) {
@@ -205,9 +295,12 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
     assert.equal(await p.page.locator('.av-shield').count(), 5);
     assert.ok(await p.page.locator('.av-portrait').evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
   }
-  await ps[0].page.getByRole('button', { name: 'Hide my role' }).click();
+  await fitsScreen(ps[0]);
+  await hasTouchTarget(ps[0], '.av-player');
+  await hasTouchTarget(ps[0], '[data-act="toggleRole"]');
+  await press(ps[0], '[data-act="toggleRole"]');
   assert.equal(await ps[0].page.locator('.av-portrait').count(), 0, 'hiding the role removes its portrait');
-  await ps[0].page.getByRole('button', { name: 'Show my role' }).click();
+  await press(ps[0], '[data-act="toggleRole"]');
   await shot(ps[0], 'avalon-start');
   // Good players' Fail button is disabled; nobody sees other roles before the end.
   for (const p of ps) assert.equal(await p.page.$$eval('.av-players .g-badge.good, .av-players .g-badge.evil', (x) => x.length), 0);
@@ -240,14 +333,48 @@ const closeAll = async (ps) => { for (const p of ps) await p.ctx.close(); };
 // ------------------------------------------------------------ 4. Unstable Unicorns (+ host leaving)
 
 {
-  const { ps } = await table('unicorns', ['Uma', 'Vic', 'Wes'], [undefined, { width: 390, height: 844 }], [undefined, { hasTouch: true }]);
+  const { ps } = await table('unicorns', ['Uma', 'Vic', 'Wes'], [PHONE, NARROW], [TOUCH, TOUCH]);
   await start(ps[0]);
   for (const p of ps) await p.page.waitForSelector('.uu-hand');
   const phone = ps[1].page;
+  await fitsScreen(ps[1]);
+  const stable = phone.locator('.uu-player').first();
+  assert.equal(await stable.getAttribute('open'), null, 'stables start collapsed on phones');
+  await stable.locator('summary').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await stable.locator('summary').tap();
+  await stable.locator('.uu-card').first().waitFor({ state: 'visible', timeout: 4000 });
+  assert.notEqual(await stable.getAttribute('open'), null);
+  const rail = phone.locator('.uu-hand');
+  assert.ok(await rail.evaluate((el) => el.scrollWidth > el.clientWidth));
+  await hasTouchTarget(ps[1], '.uu-hand .uu-card');
+  await rail.scrollIntoViewIfNeeded();
+  const touch = await phone.context().newCDPSession(phone);
+  const railBox = await rail.boundingBox();
+  const x = Math.round(railBox.x + railBox.width * .85);
+  const y = Math.round(railBox.y + railBox.height / 2);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 6; i++) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - i * 26, y }] });
+    await phone.waitForTimeout(18);
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await phone.waitForFunction(() => document.querySelector('.uu-hand').scrollLeft > 20);
+  assert.ok(!(await phone.locator('.uu-preview').isVisible()), 'a swipe does not open a card');
+  await rail.evaluate((el) => el.scrollTo({ left: 0, behavior: 'instant' }));
   const card = phone.locator('.uu-hand .uu-card').first();
   await card.tap();
   const preview = phone.getByRole('dialog');
   assert.equal(await preview.locator('svg').count(), 1, 'tapping opens illustrated card art without playing it');
+  await phone.setViewportSize(LANDSCAPE);
+  await preview.evaluate((dialog) => Promise.allSettled(dialog.getAnimations().map((anim) => anim.finished)));
+  await hasTouchTarget(ps[1], '.uu-preview [data-act="close-preview"]');
+  assert.ok(await preview.evaluate((dialog) => {
+    const b = dialog.getBoundingClientRect();
+    const close = dialog.querySelector('[data-act="close-preview"]').getBoundingClientRect();
+    return b.bottom <= innerHeight + 1 && b.top >= 0 && close.bottom <= innerHeight + 1;
+  }), 'the card preview stays on screen in short landscape');
+  await phone.setViewportSize(NARROW);
+  await shot(ps[1], 'unicorns-phone-preview');
   await preview.getByRole('button', { name: 'Close' }).tap();
   assert.ok(!(await preview.isVisible()), 'the card can be closed without playing');
   assert.ok(await card.evaluate((el) => document.activeElement === el), 'closing restores card focus');

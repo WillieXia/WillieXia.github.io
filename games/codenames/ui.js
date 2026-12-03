@@ -59,12 +59,16 @@ export function render(el, ctx) {
       </form>` : '';
     const endBtn = canGuess ? `<button class="g-btn" data-act="end" type="button" ${v.guessesMade >= 1 ? '' : 'disabled title="Make at least one guess first"'}>End turn</button>` : '';
     html = `
-      <div class="cn-score"><span class="cn-red">Red: ${v.remaining.red} left</span><span class="cn-blue">Blue: ${v.remaining.blue} left</span>
-        <span class="muted">You: ${me.team}${me.spymaster ? ' spymaster' : ' operative'}</span></div>
-      <div class="g-turn">${turn}</div>
-      ${clueForm}
-      <div class="cn-grid ${me.spymaster ? 'spy' : ''}">${cards}</div>
-      <div class="g-panel">${endBtn}${v.phase === 'over' && isHost ? '<button class="g-btn" data-act="newRound" type="button">New round (keep teams)</button>' : ''}</div>
+      <div class="cn-round">
+        <div class="cn-round-info">
+          <div class="cn-score"><span class="cn-red">Red: ${v.remaining.red} left</span><span class="cn-blue">Blue: ${v.remaining.blue} left</span>
+            <span class="muted">You: ${me.team}${me.spymaster ? ' spymaster' : ' operative'}</span></div>
+          <div class="g-turn">${turn}</div>
+          ${clueForm}
+        </div>
+        <div class="cn-grid ${me.spymaster ? 'spy' : ''}">${cards}</div>
+        ${endBtn || (v.phase === 'over' && isHost) ? `<div class="g-panel cn-round-actions">${endBtn}${v.phase === 'over' && isHost ? '<button class="g-btn" data-act="newRound" type="button">New round (keep teams)</button>' : ''}</div>` : ''}
+      </div>
       <div class="cn-setup small"><div class="cn-team red"><h4>Red</h4><ul>${teamList('red')}</ul></div><div class="cn-team blue"><h4>Blue</h4><ul>${teamList('blue')}</ul></div></div>
       ${v.clues.length ? `<details class="g-log"><summary>Clues</summary><ol>${v.clues.map((c) => `<li class="cn-${c.team}">${esc(c.word)} ${c.number === 'inf' ? '∞' : c.number}</li>`).join('')}</ol></details>` : ''}`;
   }
